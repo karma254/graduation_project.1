@@ -1,28 +1,49 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>工业智能决策平台</title>
     <link rel="stylesheet" th:href="@{../../lib/element-ui/lib/theme-chalk/index.css}"/>
     <link rel="stylesheet" th:href="@{../../lib/font/css/font-awesome.min.css}"/>
     <link rel="stylesheet" th:href="@{../../css/index.css}"/>
+    <style>
+        .dashboard-card {
+            margin-bottom: 20px;
+        }
+        .device-status {
+            margin-top: 20px;
+        }
+        .status-online {
+            color: #67c23a;
+        }
+        .status-offline {
+            color: #909399;
+        }
+        .status-fault {
+            color: #f56c6c;
+        }
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+    </style>
 </head>
 <body>
 
 <div id="app">
     <!-- header -->
-    <el-menu mode="horizontal" :default-active="activeIndex">
-        <el-menu-item index="0" id="logo">Spring Boot入门</el-menu-item>
+    <el-menu mode="horizontal" :default-active="activeIndex" background-color="#1f2d3d" text-color="#fff" active-text-color="#409eff">
+        <el-menu-item index="0" id="logo">工业智能决策平台</el-menu-item>
         <el-menu-item index="1"><a href="/index">首页</a></el-menu-item>
-        <el-menu-item index="2"><a href="/goods">商品列表</a></el-menu-item>
-        <el-menu-item id="author" index="3">
-            <img class="el-tooltip" src="http://tycoding.cn/author/avatar.png"/>
+        <el-menu-item index="2"><a href="#">设备管理</a></el-menu-item>
+        <el-menu-item index="3"><a href="#">异常检测</a></el-menu-item>
+        <el-menu-item index="4"><a href="#">知识图谱</a></el-menu-item>
+        <el-menu-item index="5"><a href="#">数据分析</a></el-menu-item>
+        <el-menu-item id="author" index="6" style="float: right;">
             <el-dropdown>
-                  <span class="el-dropdown-link">TyCoding<i class="el-icon-arrow-down el-icon--right"></i></span>
+                  <span class="el-dropdown-link" style="color: #fff;">用户<i class="el-icon-arrow-down el-icon--right"></i></span>
                 <el-dropdown-menu slot="dropdown">
-                    <el-dropdown-item>首页</el-dropdown-item>
-                    <el-dropdown-item><a href="https://github.com/TyCoding" target="_blank">GitHub</a></el-dropdown-item>
-                    <el-dropdown-item><a href="http://tycoding.cn/" target="_blank">Blog</a></el-dropdown-item>
+                    <el-dropdown-item>个人中心</el-dropdown-item>
                     <el-dropdown-item divided><a href="/logout">退出</a></el-dropdown-item>
                 </el-dropdown-menu>
             </el-dropdown>
@@ -32,11 +53,76 @@
     <!-- main -->
     <div id="main">
         <el-row :gutter="20">
-            <el-col :span="20" :offset="7">
+            <el-col :span="24">
                 <el-container>
-                    <div>
-                        <h3>优雅的入门Spring Boot框架，实现简单的CRUD。&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash;&mdash;&nbsp;By TyCoding</h3>
-                    </div>
+                    <h2 style="margin-top: 20px; margin-bottom: 20px;">工业设备实时监控仪表盘</h2>
+                    
+                    <!-- 设备状态概览 -->
+                    <el-row :gutter="20">
+                        <el-col :span="8">
+                            <el-card class="dashboard-card" shadow="hover">
+                                <template slot="header">
+                                    <div class="card-header">
+                                        <span>设备总数</span>
+                                    </div>
+                                </template>
+                                <div style="text-align: center; font-size: 36px; color: #409eff;">{{ totalDevices }}</div>
+                            </el-card>
+                        </el-col>
+                        <el-col :span="8">
+                            <el-card class="dashboard-card" shadow="hover">
+                                <template slot="header">
+                                    <div class="card-header">
+                                        <span>在线设备</span>
+                                    </div>
+                                </template>
+                                <div style="text-align: center; font-size: 36px; color: #67c23a;">{{ onlineDevices }}</div>
+                            </el-card>
+                        </el-col>
+                        <el-col :span="8">
+                            <el-card class="dashboard-card" shadow="hover">
+                                <template slot="header">
+                                    <div class="card-header">
+                                        <span>异常设备</span>
+                                    </div>
+                                </template>
+                                <div style="text-align: center; font-size: 36px; color: #f56c6c;">{{ faultDevices }}</div>
+                            </el-card>
+                        </el-col>
+                    </el-row>
+                    
+                    <!-- 设备状态列表 -->
+                    <el-card class="dashboard-card" shadow="hover">
+                        <template slot="header">
+                            <div class="card-header">
+                                <span>设备状态列表</span>
+                            </div>
+                        </template>
+                        <el-table :data="devices" style="width: 100%">
+                            <el-table-column prop="deviceId" label="设备ID"></el-table-column>
+                            <el-table-column prop="deviceName" label="设备名称"></el-table-column>
+                            <el-table-column prop="deviceType" label="设备类型"></el-table-column>
+                            <el-table-column prop="status" label="状态">
+                                <template slot-scope="scope">
+                                    <el-tag :type="scope.row.status === 1 ? 'success' : scope.row.status === 2 ? 'danger' : 'info'">
+                                        {{ scope.row.status === 1 ? '在线' : scope.row.status === 2 ? '故障' : '离线' }}
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="temperature" label="温度(℃)"></el-table-column>
+                            <el-table-column prop="lastUpdate" label="最后更新"></el-table-column>
+                        </el-table>
+                    </el-card>
+                    
+                    <!-- 温度趋势图 -->
+                    <el-card class="dashboard-card" shadow="hover">
+                        <template slot="header">
+                            <div class="card-header">
+                                <span>设备温度趋势</span>
+                            </div>
+                        </template>
+                        <div id="temperature-chart" class="chart-container"></div>
+                    </el-card>
                 </el-container>
             </el-col>
         </el-row>
@@ -49,13 +135,8 @@
                 <el-row :gutter="20">
                     <el-col :span="8" :offset="10">
                         <div class="footer-inner">
-                            <div class="copyright">&copy; 2017 &mdash; <span itemprop="copyrightYear">2018</span>
-                                <span class="with-love">
-                                    <i class="fa fa-heartbeat"></i>
-                                </span>
-                                <span class="author" itemprop="copyrightHolder">TyCoding</span>
-                            </div>
-                            <label>优雅的入门Spring Boot框架，实现简单的CRUD。页面使用Vue和ElementUI制作</label>
+                            <div class="copyright">&copy; 2026 工业智能决策平台</div>
+                            <label>基于Spring Boot和Vue.js构建的工业设备智能监控与决策系统</label>
                         </div>
                     </el-col>
                 </el-row>
@@ -68,7 +149,102 @@
 <script type="text/javascript" th:src="@{../../lib/vue/vue.js}"></script>
 <script type="text/javascript" th:src="@{../../lib/element-ui/lib/index.js}"></script>
 <script type="text/javascript" th:src="@{../../lib/vue/vue-resource.js}"></script>
-<script type="text/javascript" th:src="@{../../lib/vue/vuex.min.js}"></script>
-<script type="text/javascript" th:src="@{../../store/store.js}"></script>
-<script type="text/javascript" th:src="@{../../js/index.js}"></script>
+<script type="text/javascript" th:src="@{../../lib/echarts/echarts.min.js}"></script>
+<script type="text/javascript">
+    new Vue({
+        el: '#app',
+        data: {
+            activeIndex: '1',
+            totalDevices: 10,
+            onlineDevices: 8,
+            faultDevices: 1,
+            devices: [
+                {deviceId: 'D001', deviceName: '离心泵', deviceType: '流体设备', status: 1, temperature: 45.2, lastUpdate: '2026-03-17 10:00:00'},
+                {deviceId: 'D002', deviceName: '空压机', deviceType: '动力设备', status: 1, temperature: 52.8, lastUpdate: '2026-03-17 10:01:00'},
+                {deviceId: 'D003', deviceName: '冷却塔', deviceType: '冷却设备', status: 2, temperature: 68.5, lastUpdate: '2026-03-17 09:55:00'},
+                {deviceId: 'D004', deviceName: '输送机', deviceType: '输送设备', status: 1, temperature: 38.9, lastUpdate: '2026-03-17 10:02:00'},
+                {deviceId: 'D005', deviceName: '搅拌机', deviceType: '混合设备', status: 0, temperature: 0, lastUpdate: '2026-03-17 09:00:00'}
+            ],
+            temperatureData: {
+                times: ['09:00', '09:15', '09:30', '09:45', '10:00', '10:15'],
+                values: [42.1, 43.5, 44.2, 45.0, 45.2, 45.5]
+            }
+        },
+        mounted() {
+            this.initTemperatureChart();
+            this.startRealTimeUpdate();
+        },
+        methods: {
+            initTemperatureChart() {
+                let chart = echarts.init(document.getElementById('temperature-chart'));
+                chart.setOption({
+                    title: {
+                        text: '离心泵温度趋势'
+                    },
+                    tooltip: {
+                        trigger: 'axis'
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: this.temperatureData.times
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '温度(℃)'
+                    },
+                    series: [{
+                        data: this.temperatureData.values,
+                        type: 'line',
+                        smooth: true,
+                        itemStyle: {
+                            color: '#409eff'
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {
+                                    offset: 0,
+                                    color: 'rgba(64, 158, 255, 0.5)'
+                                },
+                                {
+                                    offset: 1,
+                                    color: 'rgba(64, 158, 255, 0.1)'
+                                }
+                            ])
+                        }
+                    }]
+                });
+                
+                // 响应式调整
+                window.addEventListener('resize', function() {
+                    chart.resize();
+                });
+            },
+            startRealTimeUpdate() {
+                // 模拟实时数据更新
+                setInterval(() => {
+                    // 随机更新温度数据
+                    let lastValue = this.temperatureData.values[this.temperatureData.values.length - 1];
+                    let newValue = lastValue + (Math.random() - 0.5) * 2;
+                    newValue = Math.max(40, Math.min(50, newValue));
+                    
+                    // 更新时间和温度数据
+                    let now = new Date();
+                    let timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+                    
+                    this.temperatureData.times.push(timeStr);
+                    this.temperatureData.values.push(newValue.toFixed(1));
+                    
+                    // 保持数据点数量
+                    if (this.temperatureData.times.length > 20) {
+                        this.temperatureData.times.shift();
+                        this.temperatureData.values.shift();
+                    }
+                    
+                    // 更新图表
+                    this.initTemperatureChart();
+                }, 5000);
+            }
+        }
+    });
+</script>
 </html>

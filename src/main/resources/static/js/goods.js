@@ -24,8 +24,13 @@ var vm = new Vue({
                 title: '',
                 price: '',
                 image: '',
-                brand: ''
+                brand: '',
+                categoryId: ''
             },
+            
+            //分类列表
+            categories: [],
+
             //添加dialog
             showSave: false,
             //编辑dialog
@@ -93,6 +98,14 @@ var vm = new Vue({
             });
 
         },
+        //获取所有分类
+        findAllCategories() {
+            this.$http.post('/goods/findAllCategories').then(result => {
+                console.log(result);
+                this.categories = result.body;
+            });
+        },
+
         //checkbox复选框
         selectChange(val) {
             this.count = val.length;
@@ -382,6 +395,7 @@ var vm = new Vue({
     created() {
         // this.findAll();
         this.search(this.pageConf.pageCode, this.pageConf.pageSize);
+        this.findAllCategories(); //获取分类列表
         this.loadings(); //加载动画
     },
 

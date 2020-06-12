@@ -112,6 +112,16 @@
                     </el-table-column>
                     <el-table-column
                             align="center"
+                            label="商品分类"
+                            width="150">
+                        <template slot-scope="scope">
+                            <span v-for="category in categories" :key="category.id"
+                                  v-if="category.id === scope.row.categoryId">{{category.name}}</span>
+                            <span v-else>未分类</span>
+                        </template>
+                    </el-table-column>
+                    <el-table-column
+                            align="center"
                             prop="title"
                             sortable
                             label="商品标题"
@@ -223,6 +233,13 @@
                 <el-input v-model="editor.brand" placeholder="商品品牌"
                           auto-complete="off"></el-input>
             </el-form-item>
+            <el-form-item prop="categoryId" label="商品分类" class="is-required"
+                          :rules="[{ required: true, message: '商品分类不能为空'}]">
+                <el-select v-model="editor.categoryId" placeholder="请选择商品分类">
+                    <el-option v-for="category in categories" :key="category.id" 
+                              :label="category.name" :value="category.id"></el-option>
+                </el-select>
+            </el-form-item>
         </el-form>
         <div slot="footer" class="dialog-footer">
             <el-button @click="showSave = false">取 消</el-button>
@@ -269,6 +286,13 @@
                           :rules="[{ required: true, message: '商品品牌不能为空'}]">
                 <el-input v-model="editor.brand" placeholder="商品品牌"
                           auto-complete="off"></el-input>
+            </el-form-item>
+            <el-form-item prop="categoryId" label="商品分类" class="is-required"
+                          :rules="[{ required: true, message: '商品分类不能为空'}]">
+                <el-select v-model="editor.categoryId" placeholder="请选择商品分类">
+                    <el-option v-for="category in categories" :key="category.id" 
+                              :label="category.name" :value="category.id"></el-option>
+                </el-select>
             </el-form-item>
         </el-form>
         <div slot="footer" class="dialog-footer">

@@ -1,5 +1,6 @@
 server:
-  port: 8080
+  port: 9636
+
 
 spring:
   datasource:
@@ -14,7 +15,7 @@ spring:
       #基本属性
       url: jdbc:mysql://127.0.0.1:3306/springboot?useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true
       username: root
-      password: root
+      password: 1234567890
       #配置初始化大小/最小/最大
       initial-size: 1
       min-idle: 1
@@ -23,7 +24,8 @@ spring:
       max-wait: 60000
       #间隔多久进行一次检测，检测需要关闭的空闲连接
       time-between-eviction-runs-millis: 60000
-
+  
+  # Neo4j配置
   thymeleaf:
     prefix: classpath:/templates/
     check-template-location: true
@@ -35,8 +37,8 @@ spring:
   #文件上传相关设置
   servlet:
     multipart:
-      max-file-size: 10Mb
-      max-request-size: 100Mb
+      max-file-size: 10MB
+      max-request-size: 100MB
 
   #devtools插件
   devtools:
@@ -51,6 +53,14 @@ spring:
     #启用@Aspectj注解驱动的切面，允许Spring创建基于类的代理
     auto: true
     proxy-target-class: true
+  data:
+    neo4j:
+      uri: bolt://localhost:7687
+      username: neo4j
+      password: 1234567890
+  # 允许循环依赖
+  main:
+    allow-circular-references: true
 
 
 #mybatis配置

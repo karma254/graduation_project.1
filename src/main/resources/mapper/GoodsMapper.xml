@@ -10,6 +10,7 @@
         <result property="price" column="price" jdbcType="VARCHAR"/>
         <result property="image" column="image" jdbcType="VARCHAR"/>
         <result property="brand" column="brand" jdbcType="VARCHAR"/>
+        <result property="categoryId" column="category_id" jdbcType="INTEGER"/>
     </resultMap>
 
     <!-- 查询所有 -->
@@ -35,8 +36,8 @@
 
     <!-- 添加数据 -->
     <insert id="create" parameterType="cn.tycoding.entity.Goods">
-        INSERT INTO tb_goods(title, price, image, brand)
-        VALUES(#{title}, #{price}, #{image}, #{brand})
+        INSERT INTO tb_goods(title, price, image, brand, category_id)
+        VALUES(#{title}, #{price}, #{image}, #{brand}, #{categoryId})
     </insert>
 
     <!-- 更新数据 -->
@@ -54,6 +55,9 @@
             </if>
             <if test="brand != null">
                 brand = #{brand},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
             </if>
         </set>
         WHERE id = #{id}

@@ -1,5 +1,4 @@
 package cn.tycoding.controller.admin;
-
 import cn.tycoding.entity.Goods;
 import cn.tycoding.entity.PageBean;
 import cn.tycoding.entity.Result;
@@ -22,6 +21,8 @@ public class GoodsController {
 
     @Autowired
     private GoodsService goodsService;
+
+
 
     /**
      * 分页查询
@@ -99,5 +100,10 @@ public class GoodsController {
     public List<Goods> findById(@RequestParam(value = "id", required = false) Long id) {
         return goodsService.findById(id);
     }
+
+    /**
+     * 获取所有分类
+     * @return
+     */
 
 }

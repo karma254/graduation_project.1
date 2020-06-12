@@ -28,8 +28,18 @@ public class HomeController {
      * @return
      */
     @GetMapping(value = {"/goods"})
-    public String user() {
+    public String goods() {
         return "site/goods";
+    }
+
+    /**
+     * 分类管理页
+     *
+     * @return
+     */
+    @GetMapping(value = {"/category"})
+    public String category() {
+        return "site/category";
     }
 
 }

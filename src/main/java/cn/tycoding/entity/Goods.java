@@ -14,6 +14,7 @@ public class Goods implements Serializable {
     private String price; //商品价格
     private String image; //商品图片
     private String brand; //商品品牌
+    private Long categoryId; //分类ID
 
     public Long getId() {
         return id;
@@ -53,5 +54,13 @@ public class Goods implements Serializable {
 
     public void setImage(String image) {
         this.image = image;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 }
