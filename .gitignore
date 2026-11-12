@@ -1,5 +1,29 @@
-/target/
+target/
 !.mvn/wrapper/maven-wrapper.jar
+.m2/
+.runtime/
+logs/
+
+# Runtime/build output
+*.log
+*.out.log
+*.err.log
+uploads/
+datasets/
+.venv-patchcore/
+__pycache__/
+*.py[cod]
+experiments/patchcore_mvtec/runs/
+review_tmp/
+.codex_review/
+.codex-doc-review/
+.codex-temp-*
+
+# Local dependency copies managed by Maven
+/lib/
+
+# Local UI/theme backups
+src/main/resources/__ui_backup_*/
 
 ### STS ###
 .apt_generated
@@ -11,7 +35,7 @@
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr

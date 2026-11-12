@@ -1,8 +1,21 @@
 server:
-  port: 9636
+  port: ${SERVER_PORT:9636}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
 
 
 spring:
+  flyway:
+    enabled: true
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:false}
+    baseline-version: 1
+    validate-on-migrate: true
   datasource:
     name: springboot
     type: com.alibaba.druid.pool.DruidDataSource
@@ -11,17 +24,19 @@ spring:
       #监控统计拦截的filters
       filter: stat
       #mysql驱动
-      driver-class-name: com.mysql.jdbc.Driver
+      driver-class-name: com.mysql.cj.jdbc.Driver
       #基本属性
-      url: jdbc:mysql://127.0.0.1:3306/springboot?useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true
-      username: root
-      password: 1234567890
+      url: ${DB_URL:jdbc:mysql://localhost:3306/springboot?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&allowMultiQueries=true}
+      username: ${DB_USERNAME:root}
+      password: ${DB_PASSWORD}
       #配置初始化大小/最小/最大
       initial-size: 1
       min-idle: 1
       max-active: 20
       #获取连接等待超时时间
-      max-wait: 60000
+      max-wait: 10000
+      connection-error-retry-attempts: 2
+      break-after-acquire-failure: true
       #间隔多久进行一次检测，检测需要关闭的空闲连接
       time-between-eviction-runs-millis: 60000
   
@@ -53,11 +68,11 @@ spring:
     #启用@Aspectj注解驱动的切面，允许Spring创建基于类的代理
     auto: true
     proxy-target-class: true
-  data:
-    neo4j:
-      uri: bolt://localhost:7687
-      username: neo4j
-      password: 1234567890
+  neo4j:
+    uri: ${NEO4J_URI:bolt://localhost:7687}
+    authentication:
+      username: ${NEO4J_USERNAME:neo4j}
+      password: ${NEO4J_PASSWORD}
   # 允许循环依赖
   main:
     allow-circular-references: true
@@ -67,6 +82,8 @@ spring:
 mybatis:
   mapper-locations: classpath:mapper/*.xml
   type-aliases-package: cn.tycoding.entity
+  configuration:
+    map-underscore-to-camel-case: true
 
 #mybaatis分页插件pagehelper设置
 pagehelper:
@@ -74,6 +91,22 @@ pagehelper:
   reasonable: true
   support-methods-arguments: true
   #params: count=countSql
+
+diagnosis:
+  llm:
+    enabled: true
+    provider: deepseek
+    base-url: https://api.deepseek.com
+    api-key: ${DEEPSEEK_API_KEY:}
+    model: deepseek-chat
+    temperature: 0.2
+    max-tokens: 1200
+
+qwen:
+  enabled: true
+  endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+  model: qwen-vl-plus
+  api-key: ${QWEN_API_KEY:}
 
 
 

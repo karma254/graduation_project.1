@@ -10,7 +10,9 @@ new Vue({
             register: {
                 username: '',
                 password: '',
-                repassword: ''
+                repassword: '',
+                role: null,
+                invitationCode: ''
             }
         }
     },
@@ -32,14 +34,17 @@ new Vue({
                 this.$refs[register].validate((valid) => {
                     if (valid) {
                         //提交表单
-                        this.$http.post('/register', {
+                        CodexCsrf.getToken().then(token => this.$http.post('/register', {
                             username: this.register.username,
                             password: this.register.password,
-                        }).then(result => {
+                            role: this.register.role,
+                            invitationCode: this.register.invitationCode,
+                        }, { headers: { 'X-CSRF-Token': token } })).then(result => {
                             console.log(result);
                             // 判断用户是否登录成功，后端返回JSON格式数据，不然娶不到数据
                             if (result.body.success) {
-                                window.location.href = "/index";
+                                this.$message.success(result.body.message);
+                                window.location.href = "/index.html#/login";
                             } else {
                                 // 弹出错误信息框
                                 this.$emit(

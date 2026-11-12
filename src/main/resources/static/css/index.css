@@ -138,3 +138,91 @@ a {
 .waring > div .el-form-item {
     margin-bottom: 0px;
 }
+
+/* Apple UI theme override */
+:root {
+    --apple-primary: #5b7cff;
+    --apple-primary-soft: rgba(91, 124, 255, 0.12);
+    --apple-accent: #b084ff;
+    --apple-surface: rgba(255, 255, 255, 0.76);
+    --apple-surface-2: rgba(248, 250, 255, 0.84);
+    --apple-border: rgba(218, 226, 242, 0.95);
+    --apple-text: #14213d;
+    --apple-subtext: #61708b;
+    --apple-shadow: 0 18px 45px rgba(79, 97, 146, 0.14);
+}
+
+body {
+    font-family: "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    color: var(--apple-text);
+    background:
+        radial-gradient(circle at top left, rgba(104, 161, 255, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(176, 132, 255, 0.14), transparent 24%),
+        linear-gradient(180deg, #f7faff 0%, #eef3fb 100%);
+}
+
+.el-menu {
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.72) !important;
+    box-shadow: var(--apple-shadow);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+}
+
+#logo,
+#main .el-container > div > h3 {
+    color: var(--apple-text);
+}
+
+#author .el-dropdown,
+.el-dropdown-menu__item a,
+.name {
+    color: var(--apple-subtext);
+}
+
+.el-card,
+.show,
+.waring,
+.el-table,
+.el-dialog {
+    border: 1px solid rgba(255, 255, 255, 0.76) !important;
+    border-radius: 22px !important;
+    background: var(--apple-surface) !important;
+    box-shadow: var(--apple-shadow) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.show .img > img {
+    border-bottom: 1px solid rgba(223, 230, 243, 0.92);
+}
+
+.el-button--primary,
+.count {
+    color: #5b7cff;
+}
+
+.el-button--primary {
+    background: linear-gradient(135deg, #5b7cff 0%, #7b86ff 44%, #b084ff 100%) !important;
+    border: none !important;
+    box-shadow: 0 12px 28px rgba(104, 132, 255, 0.24);
+}
+
+.el-button:not(.el-button--primary) {
+    border-radius: 14px !important;
+}
+
+.el-input__inner,
+.el-select .el-input__inner {
+    border-radius: 14px !important;
+    border-color: var(--apple-border) !important;
+    background: var(--apple-surface-2) !important;
+}
+
+.pagination,
+.sort,
+#main,
+.footer {
+    color: var(--apple-subtext);
+}

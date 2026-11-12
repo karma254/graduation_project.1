@@ -1,6 +1,18 @@
 //设置全局表单提交格式
 Vue.http.options.emulateJSON = true;
 
+function resolveLoginRole(user, username) {
+    if (user && user.role !== undefined && user.role !== null && user.role !== '') {
+        var role = String(user.role);
+        return ['1', '2', '3', '4'].indexOf(role) === -1 ? '4' : role;
+    }
+    var name = String((user && user.username) || username || '').trim().toLowerCase();
+    if (name === 'admin' || name === 'administrator') return '1';
+    if (name === 'leader') return '2';
+    if (name === 'maintenance' || name === 'maintainer') return '3';
+    return '4';
+}
+
 // Vue实例
 new Vue({
     el: '#app',
@@ -36,10 +48,10 @@ new Vue({
                 if (valid) {
                     this.loadings(); //加载动画
                     //提交表单
-                    this.$http.post('/login', {
+                    CodexCsrf.getToken().then(token => this.$http.post('/login', {
                         username: this.login.username,
                         password: this.login.password,
-                    }).then(result => {
+                    }, { headers: { 'X-CSRF-Token': token } })).then(result => {
                         // 判断用户是否登录成功，后端返回JSON格式数据，不然娶不到数据
                         if (result.body.success) {
                             // sessionStorage.setItem("name", this.login.name);
@@ -47,7 +59,12 @@ new Vue({
                             // console.log(this.$store);
                             // this.$store.dispatch("token", this.login);
 
-                            window.location.href = "/index";
+                            var user = result.body.data || {};
+                            var role = resolveLoginRole(user, this.login.username);
+                            sessionStorage.setItem('isLoggedIn', 'true');
+                            sessionStorage.setItem('username', user.username || this.login.username);
+                            sessionStorage.setItem('role', role);
+                            window.location.href = "/index.html#/workbench";
                             this.loading.close(); //关闭动画加载
                         } else {
                             // 弹出错误信息框

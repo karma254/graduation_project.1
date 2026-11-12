@@ -42,3 +42,38 @@ a {
     font-weight: 700;
     padding: 0 6px;
 }
+
+/* Apple UI theme override */
+body {
+    font-family: "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    color: #14213d;
+}
+
+a {
+    color: #5b7cff;
+}
+
+#tag,
+.avue-tip,
+.el-table,
+.pagination {
+    color: #61708b;
+}
+
+.el-input__inner,
+.el-select .el-input__inner,
+.el-textarea__inner {
+    border-radius: 14px !important;
+    border-color: rgba(218, 226, 242, 0.95) !important;
+    background: rgba(248, 250, 255, 0.94) !important;
+}
+
+.el-button--primary,
+.count {
+    color: #5b7cff;
+}
+
+.el-button--primary {
+    background: linear-gradient(135deg, #5b7cff 0%, #7b86ff 44%, #b084ff 100%) !important;
+    border: none !important;
+}

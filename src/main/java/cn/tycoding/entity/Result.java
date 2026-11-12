@@ -12,6 +12,10 @@ public class Result implements Serializable {
     private boolean success;
     //返回信息
     private String message;
+    //状态码
+    private int code;
+    //返回数据
+    private Object data;
 
     public Result() {
     }
@@ -35,5 +39,31 @@ public class Result implements Serializable {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public int getCode() {
+        return code;
+    }
+
+    public void setCode(int code) {
+        this.code = code;
+    }
+
+    public Object getData() {
+        return data;
+    }
+
+    public void setData(Object data) {
+        this.data = data;
+    }
+
+    // 为了保持兼容性，添加setMsg方法作为setMessage的别名
+    public void setMsg(String msg) {
+        this.message = msg;
+    }
+
+    // 为了保持兼容性，添加getMsg方法作为getMessage的别名
+    public String getMsg() {
+        return this.message;
     }
 }

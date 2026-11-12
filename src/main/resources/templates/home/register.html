@@ -37,6 +37,18 @@
                                               @keyup.enter.native="registerEnter('register')"
                                               auto-complete="off"></el-input>
                                 </el-form-item>
+                                <el-form-item prop="role" :rules="[{ required: true, message: '请选择申请身份'}]">
+                                    <el-select v-model="register.role" placeholder="请选择申请身份" style="width: 100%">
+                                        <el-option label="生产班组长（需审核）" :value="2"></el-option>
+                                        <el-option label="运维人员（需审核）" :value="3"></el-option>
+                                        <el-option label="一线操作员（需审核）" :value="4"></el-option>
+                                        <el-option label="管理员（需邀请码）" :value="1"></el-option>
+                                    </el-select>
+                                </el-form-item>
+                                <el-form-item v-if="register.role === 1" prop="invitationCode"
+                                              :rules="[{ required: true, message: '请输入管理员邀请码'}]">
+                                    <el-input v-model="register.invitationCode" placeholder="管理员邀请码"></el-input>
+                                </el-form-item>
                                 <el-form-item>
                                     <el-button class="btn" type="primary" @click="submitForm('register')">注册</el-button>
                                 </el-form-item>
@@ -56,7 +68,8 @@
 <script type="text/javascript" th:src="@{../../lib/vue/vue.js}"></script>
 <script type="text/javascript" th:src="@{../../lib/element-ui/lib/index.js}"></script>
 <script type="text/javascript" th:src="@{../../lib/vue/vue-resource.js}"></script>
+<script type="text/javascript" th:src="@{../../js/csrf.js}"></script>
 <!--<script type="text/javascript" th:src="@{../../lib/vue/vuex.min.js}"></script>-->
 <!-- 核心js代码 -->
-<script type="text/javascript" th:src="@{../../js/register.js}"></script>
+<script type="text/javascript" th:src="@{../../js/register.js(v=20261104d)}"></script>
 </html>
