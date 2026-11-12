@@ -44,8 +44,13 @@ public class SimpleKnowledgeGraphTest {
             System.out.println("设备节点保存成功！");
             
             // 查询设备节点
-            DeviceNode savedDevice = deviceNodeRepository.findByDeviceId("D001");
-            System.out.println("查询设备节点成功：" + savedDevice.getDeviceName());
+            java.util.List<DeviceNode> devices = deviceNodeRepository.findByDeviceId("D001");
+            DeviceNode savedDevice = devices != null && !devices.isEmpty() ? devices.get(0) : null;
+            if (savedDevice != null) {
+                System.out.println("查询设备节点成功：" + savedDevice.getDeviceName());
+            } else {
+                System.out.println("未找到设备节点");
+            }
             
         } catch (Exception e) {
             System.out.println("发生错误：" + e.getMessage());

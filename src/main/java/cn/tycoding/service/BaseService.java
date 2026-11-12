@@ -23,7 +23,7 @@ public interface BaseService<T> {
      * @param id
      * @return
      */
-    List<T> findById(Long id);
+    T findById(Long id);
 
     /**
      * 添加

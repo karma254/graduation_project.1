@@ -3,40 +3,78 @@
 
 <mapper namespace="cn.tycoding.mapper.UserMapper">
 
-    <!-- 查询所有 -->
-    <select id="findAll" resultType="cn.tycoding.entity.User">
-        SELECT * FROM tb_user
+    <resultMap id="UserResultMap" type="cn.tycoding.entity.User">
+        <id column="id" property="id" />
+        <result column="username" property="username" />
+        <result column="password" property="password" />
+        <result column="role" property="role" />
+        <result column="real_name" property="realName" />
+        <result column="department" property="department" />
+        <result column="phone" property="phone" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <select id="findAll" resultMap="UserResultMap">
+        SELECT * FROM tb_user ORDER BY id ASC
     </select>
 
-    <!-- 根据ID查询 -->
-    <select id="findById" resultType="cn.tycoding.entity.User" parameterType="Long">
+    <select id="findById" resultMap="UserResultMap" parameterType="Long">
         SELECT * FROM tb_user WHERE id = #{id}
     </select>
 
-    <!-- 创建 -->
     <insert id="create" parameterType="cn.tycoding.entity.User">
-        INSERT INTO tb_user(username, password) VALUES (#{username}, #{password})
+        INSERT INTO tb_user(username, password, role, real_name, department, phone, status, create_time, update_time)
+        VALUES (#{username}, #{password}, #{role}, #{realName}, #{department}, #{phone}, #{status}, NOW(), NOW())
     </insert>
 
-    <!-- 删除 -->
     <delete id="delete" parameterType="Long">
         DELETE FROM tb_user WHERE id = #{id}
     </delete>
 
-    <!-- 更新 -->
     <update id="update" parameterType="cn.tycoding.entity.User">
-        UPDATE tb_user SET WHERE 1=1
+        UPDATE tb_user SET
         <if test="username != null">
             username = #{username},
         </if>
-        <if test="password != null">
-            password = #{password}
+        <if test="password != null and password != ''">
+            password = #{password},
         </if>
+        <if test="role != null">
+            role = #{role},
+        </if>
+        <if test="realName != null">
+            real_name = #{realName},
+        </if>
+        <if test="department != null">
+            department = #{department},
+        </if>
+        <if test="phone != null">
+            phone = #{phone},
+        </if>
+        <if test="status != null">
+            status = #{status},
+        </if>
+        update_time = NOW()
         WHERE id = #{id}
     </update>
 
-    <!-- 根据用户名查询 -->
-    <select id="findByName" parameterType="String" resultType="cn.tycoding.entity.User">
+    <select id="findByName" parameterType="String" resultMap="UserResultMap">
         SELECT * FROM tb_user WHERE username = #{username}
+    </select>
+
+    <update id="updatePasswordByUsername">
+        UPDATE tb_user
+        SET password = #{password}, update_time = NOW()
+        WHERE username = #{username}
+    </update>
+
+    <select id="findByRole" parameterType="Integer" resultMap="UserResultMap">
+        SELECT * FROM tb_user WHERE role = #{role}
+    </select>
+
+    <select id="findByStatus" parameterType="Integer" resultMap="UserResultMap">
+        SELECT * FROM tb_user WHERE status = #{status}
     </select>
 </mapper>

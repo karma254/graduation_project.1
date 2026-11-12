@@ -4,6 +4,7 @@ import cn.tycoding.entity.Person;
 import cn.tycoding.mapper.PersonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,7 +15,7 @@ public class Neo4jController {
     @Autowired
     private PersonRepository personRepository;
 
-    @GetMapping("/test")
+    @PostMapping("/test")
     public String testNeo4j() {
         // 创建一个Person节点
         Person person = new Person();
@@ -29,7 +30,7 @@ public class Neo4jController {
         return "Neo4j测试成功！找到用户：" + foundPerson.getName();
     }
 
-    @GetMapping("/create")
+    @PostMapping("/create")
     public String createRelationship() {
         // 创建两个Person节点
         Person alice = new Person("Alice", 25);
