@@ -1,0 +1,26 @@
+@startuml
+title 图3-7 知识图谱智能诊断需求图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "异常类型/症状描述" as A
+rectangle "症状提取\nDiagnosisService" as B
+database "Neo4j知识图谱\n设备-故障-原因-方案" as KG
+rectangle "故障匹配\nCypher查询" as C
+rectangle "原因与概率" as D
+rectangle "维修方案\n步骤/工具" as E
+rectangle "结构化诊断结果" as F
+
+A --> B
+B --> KG
+KG --> C
+C --> D
+C --> E
+D --> F
+E --> F
+@enduml

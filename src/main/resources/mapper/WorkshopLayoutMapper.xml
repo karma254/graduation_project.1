@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.WorkshopLayoutMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.WorkshopLayout">
+        INSERT INTO workshop_layout (
+            workshop_name, layout_data, description, 
+            status, create_time, update_time
+        ) VALUES (
+            #{workshopName}, #{layoutData}, #{description}, 
+            #{status}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.WorkshopLayout">
+        SELECT * FROM workshop_layout WHERE id = #{id}
+    </select>
+
+    <select id="selectByWorkshopName" parameterType="java.lang.String" resultType="cn.tycoding.entity.WorkshopLayout">
+        SELECT * FROM workshop_layout WHERE workshop_name = #{workshopName}
+    </select>
+
+    <update id="update" parameterType="cn.tycoding.entity.WorkshopLayout">
+        UPDATE workshop_layout 
+        SET workshop_name = #{workshopName}, 
+            layout_data = #{layoutData}, 
+            description = #{description}, 
+            status = #{status}, 
+            update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE workshop_layout 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="java.lang.Long">
+        DELETE FROM workshop_layout WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.WorkshopLayout">
+        SELECT * FROM workshop_layout ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="cn.tycoding.entity.WorkshopLayout">
+        SELECT * FROM workshop_layout WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+</mapper>

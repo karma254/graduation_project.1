@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.SystemConfigMapper">
+    <resultMap id="SystemConfigResultMap" type="cn.tycoding.entity.SystemConfig">
+        <id column="id" property="id" />
+        <result column="config_key" property="configKey" />
+        <result column="config_value" property="configValue" />
+        <result column="config_name" property="configName" />
+        <result column="config_type" property="configType" />
+        <result column="description" property="description" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <insert id="insert" parameterType="cn.tycoding.entity.SystemConfig">
+        INSERT INTO system_config (
+            config_key, config_value, config_name, 
+            config_type, description, status, 
+            create_time, update_time
+        ) VALUES (
+            #{configKey}, #{configValue}, #{configName}, 
+            #{configType}, #{description}, #{status}, 
+            NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config WHERE id = #{id}
+    </select>
+
+    <select id="selectByConfigKey" parameterType="java.lang.String" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config WHERE config_key = #{configKey}
+    </select>
+
+    <update id="update" parameterType="cn.tycoding.entity.SystemConfig">
+        UPDATE system_config 
+        SET config_key = #{configKey}, 
+            config_value = #{configValue}, 
+            config_name = #{configName}, 
+            config_type = #{configType}, 
+            description = #{description}, 
+            status = #{status}, 
+            update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE system_config 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="java.lang.Long">
+        DELETE FROM system_config WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByConfigType" parameterType="java.lang.String" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config WHERE config_type = #{configType} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+</mapper>

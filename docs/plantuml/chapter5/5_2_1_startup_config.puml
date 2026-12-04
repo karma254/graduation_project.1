@@ -1,0 +1,25 @@
+@startuml
+title 图5-3 项目启动与基础配置实现图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "SpringbootApplication\n@SpringBootApplication" as App
+rectangle "@EnableScheduling\n定时任务" as Schedule
+rectangle "@EnableNeo4jRepositories\n图数据库仓库" as NeoRepo
+file "application.yml\n端口/数据源/Neo4j/Druid" as Yml
+rectangle "Spring容器\nController / Service / Mapper" as Container
+database "MySQL\nDruid连接池" as MySQL
+database "Neo4j\nBolt连接" as Neo4j
+
+App --> Schedule
+App --> NeoRepo
+App --> Yml
+Yml --> Container
+Container --> MySQL
+Container --> Neo4j
+@enduml

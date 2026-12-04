@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Local Application",
+            "request": "launch",
+            "mainClass": "cn.tycoding.SpringbootApplication",
+            "cwd": "${workspaceFolder}",
+            "javaExec": "${workspaceFolder}/.runtime/jdk11.0.32_10/bin/java.exe",
+            "vmArgs": "-Dfile.encoding=UTF-8 -Xms256m -Xmx768m"
+        }
+    ]
+}

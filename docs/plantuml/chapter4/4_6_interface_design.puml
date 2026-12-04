@@ -1,0 +1,29 @@
+@startuml
+title 图4-15 系统接口设计图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+actor "前端页面\nVue/Axios" as Page
+
+rectangle "RESTful API" as REST {
+  rectangle "认证接口\n/api/auth" as A
+  rectangle "设备接口\n/api/device" as B
+  rectangle "告警接口\n/api/alert、/api/alarm" as C
+  rectangle "诊断接口\n/api/diagnosis" as D
+  rectangle "看板与导出接口\n/api/report、/api/export" as E
+}
+
+rectangle "WebSocket接口\n/websocket/device" as WS
+rectangle "统一JSON响应\ncode / message / data" as R
+
+Page --> REST : HTTP请求
+REST --> R
+R --> Page
+Page --> WS : 建立长连接
+WS --> Page : 告警/状态推送
+@enduml

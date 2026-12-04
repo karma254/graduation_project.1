@@ -1,0 +1,25 @@
+@startuml
+title 图5-9 全局异常处理与接口规范图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+actor "前端请求" as Front
+rectangle "Controller接口" as C
+rectangle "Service业务逻辑" as S
+rectangle "GlobalExceptionHandler\n@ControllerAdvice" as E
+rectangle "Result统一响应\ncode / msg / success / data" as R
+
+Front --> C : RESTful请求
+C --> S
+S --> C : 正常结果
+C --> R : 成功响应
+S ..> E : 异常捕获
+C ..> E : 参数/系统异常
+E --> R : 400/500错误响应
+R --> Front : JSON
+@enduml

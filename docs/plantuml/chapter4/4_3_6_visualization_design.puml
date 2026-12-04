@@ -1,0 +1,21 @@
+@startuml
+title 图4-9 数据可视化模块详细设计图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+database "MySQL\n业务数据" as DB
+rectangle "统计接口\nReport/Metrics/Analysis" as API
+rectangle "指标卡片\n总数/在线/故障/告警" as A
+rectangle "ECharts图表\n饼图/折线图/柱状图" as B
+rectangle "车间数字孪生\nSVG布局" as C
+
+DB --> API
+API --> A
+API --> B
+API --> C
+@enduml

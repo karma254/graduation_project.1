@@ -1,0 +1,23 @@
+@startuml
+title 图5-13 告警中心与实时推送页面实现图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "alert.html\n告警列表/筛选/处理" as Page
+rectangle "Vue方法\nloadAlerts / filterAlerts / submitHandle" as Vue
+rectangle "告警接口\n/api/alert/list\n/api/alert/handle/{id}" as API
+rectangle "WebSocket\n/websocket/device" as WS
+database "alert / alarm" as DB
+
+Page --> Vue
+Vue --> API : 查询与处理
+API --> DB
+DB --> Vue : 告警列表
+WS --> Page : 新告警通知
+Vue --> Page : 刷新状态
+@enduml

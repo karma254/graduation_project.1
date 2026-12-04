@@ -1,0 +1,22 @@
+@startuml
+title 图4-14 智能诊断流程图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+start
+:输入设备、异常类型或症状;
+:提取症状关键词;
+:查询Neo4j知识图谱;
+if (匹配故障?) then (是)
+  :获取故障原因;
+  :获取维修方案;
+  :生成诊断报告;
+else (否)
+  :返回人工排查建议;
+endif
+:前端展示结构化结果;
+stop
+@enduml

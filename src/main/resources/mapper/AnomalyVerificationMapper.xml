@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.AnomalyVerificationMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.AnomalyVerification">
+        INSERT INTO anomaly_verification (
+            alert_id, anomaly_id, user_id, verification_result, 
+            verification_remark, handling_process, handling_result, 
+            status, verification_time, create_time, update_time
+        ) VALUES (
+            #{alertId}, #{anomalyId}, #{userId}, #{verificationResult}, 
+            #{verificationRemark}, #{handlingProcess}, #{handlingResult}, 
+            #{status}, #{verificationTime}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.AnomalyVerification">
+        SELECT * FROM anomaly_verification WHERE id = #{id}
+    </select>
+
+    <select id="selectByAlertId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.AnomalyVerification">
+        SELECT * FROM anomaly_verification WHERE alert_id = #{alertId}
+    </select>
+
+    <select id="selectByAnomalyId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.AnomalyVerification">
+        SELECT * FROM anomaly_verification WHERE anomaly_id = #{anomalyId}
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.AnomalyVerification">
+        SELECT * FROM anomaly_verification WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <update id="update" parameterType="cn.tycoding.entity.AnomalyVerification">
+        UPDATE anomaly_verification 
+        SET verification_result = #{verificationResult}, 
+            verification_remark = #{verificationRemark}, 
+            handling_process = #{handlingProcess}, 
+            handling_result = #{handlingResult}, 
+            status = #{status}, 
+            verification_time = #{verificationTime}, 
+            update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE anomaly_verification 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.AnomalyVerification">
+        SELECT * FROM anomaly_verification ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="cn.tycoding.entity.AnomalyVerification">
+        SELECT * FROM anomaly_verification WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+</mapper>

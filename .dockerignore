@@ -1,0 +1,27 @@
+# Local environments, databases, datasets, and generated output are not image inputs.
+/.git
+/.idea
+/.vscode
+/.run
+/.runtime
+/.venv-patchcore
+/.m2
+/datasets
+/experiments
+/hardware
+/target
+/logs
+/uploads
+/review_tmp
+/.codex_review
+/.codex-doc-review
+/.codex-temp-*
+/lib
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.log
+**/*.log.gz
+/*.iml
+
+# Keep src/main/resources/static/lib: the pages load these browser libraries.

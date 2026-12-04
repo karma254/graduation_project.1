@@ -1,0 +1,27 @@
+@startuml
+title 图5-8 知识图谱智能诊断实现图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "DiagnosisController\n/api/diagnosis" as C
+rectangle "KnowledgeGraphServiceImpl\n基础图谱查询" as KGBase
+rectangle "DiagnosisKnowledgeGraphServiceImpl\n症状匹配与Cypher查询" as KGDiag
+database "Neo4j\nDevice/Fault/Cause/Solution" as Neo4j
+rectangle "DiagnosisReportServiceImpl\n报告生成" as Report
+database "diagnosis_report\n诊断报告表" as ReportDB
+rectangle "前端诊断页面\n结构化展示" as Page
+
+Page --> C : 设备/故障/症状查询
+C --> KGBase
+C --> KGDiag
+KGBase --> Neo4j
+KGDiag --> Neo4j
+KGDiag --> Report
+Report --> ReportDB
+C --> Page : 故障原因与维修方案
+@enduml

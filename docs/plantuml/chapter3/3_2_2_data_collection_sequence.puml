@@ -1,0 +1,23 @@
+@startuml
+title 图3-4 实时数据采集模块时序图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+participant "定时任务" as Timer
+participant "EnhancedDataSimulator" as Sim
+participant "DeviceDataService" as DataSvc
+database "device_data" as DB
+participant "AnomalyDetectionService" as Detect
+participant "监控页面" as Page
+
+Timer -> Sim : 每5秒触发
+Sim -> Sim : 生成温度/压力/振动等数据
+Sim -> DataSvc : saveDeviceData()
+DataSvc -> DB : 持久化采集数据
+Sim -> Detect : detectAnomaly()
+Detect --> Page : 返回设备状态
+Page -> DB : 查询历史曲线
+@enduml

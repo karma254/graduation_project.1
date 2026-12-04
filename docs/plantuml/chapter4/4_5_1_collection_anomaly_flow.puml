@@ -1,0 +1,22 @@
+@startuml
+title 图4-12 数据采集与异常检测流程图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+start
+:采集设备数据;
+:校验并写入 device_data;
+:执行时序/图像异常检测;
+if (异常?) then (是)
+  :写入 anomaly_record;
+  :生成 alert/alarm;
+  :WebSocket推送;
+else (否)
+  :更新正常状态;
+endif
+:同步监控看板;
+stop
+@enduml

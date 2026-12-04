@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.DeviceMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.Device">
+        INSERT INTO device (
+            device_code, device_name, device_type, model, manufacturer, 
+            workshop, location, production_time, installation_date, warranty_period, 
+            maintenance_record, status, description, create_time, update_time
+        ) VALUES (
+            #{deviceCode}, #{deviceName}, #{deviceType}, #{model}, #{manufacturer}, 
+            #{workshop}, #{location}, #{productionTime}, #{installationDate}, #{warrantyPeriod}, 
+            #{maintenanceRecord}, #{status}, #{description}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Device">
+        SELECT
+            id,
+            device_code AS deviceCode,
+            device_name AS deviceName,
+            device_type AS deviceType,
+            model,
+            manufacturer,
+            workshop,
+            location,
+            production_time AS productionTime,
+            installation_date AS installationDate,
+            warranty_period AS warrantyPeriod,
+            maintenance_record AS maintenanceRecord,
+            status,
+            description,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM device
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByDeviceCode" parameterType="java.lang.String" resultType="cn.tycoding.entity.Device">
+        SELECT
+            id,
+            device_code AS deviceCode,
+            device_name AS deviceName,
+            device_type AS deviceType,
+            model,
+            manufacturer,
+            workshop,
+            location,
+            production_time AS productionTime,
+            installation_date AS installationDate,
+            warranty_period AS warrantyPeriod,
+            maintenance_record AS maintenanceRecord,
+            status,
+            description,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM device
+        WHERE device_code = #{deviceCode}
+    </select>
+
+    <update id="update" parameterType="cn.tycoding.entity.Device">
+        UPDATE device 
+        SET device_code = #{deviceCode}, device_name = #{deviceName}, 
+            device_type = #{deviceType}, model = #{model}, manufacturer = #{manufacturer}, 
+            workshop = #{workshop}, location = #{location}, 
+            production_time = #{productionTime}, installation_date = #{installationDate}, 
+            warranty_period = #{warrantyPeriod}, maintenance_record = #{maintenanceRecord}, 
+            status = #{status}, description = #{description}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE device 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="refreshStatusesFromAlarms">
+        UPDATE device d
+        LEFT JOIN (
+            SELECT DISTINCT device_id FROM alarm
+            WHERE alarm_status IS NULL OR alarm_status NOT IN ('已处理', '已归档')
+        ) open_alarms ON open_alarms.device_id = d.id
+        SET d.status = IF(open_alarms.device_id IS NULL, 1, 2), d.update_time = NOW()
+        WHERE d.id IN
+        <foreach collection="deviceIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        AND COALESCE(d.status, 0) != IF(open_alarms.device_id IS NULL, 1, 2)
+    </update>
+
+    <delete id="delete" parameterType="java.lang.Long">
+        DELETE FROM device WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.Device">
+        SELECT
+            id,
+            device_code AS deviceCode,
+            device_name AS deviceName,
+            device_type AS deviceType,
+            model,
+            manufacturer,
+            workshop,
+            location,
+            production_time AS productionTime,
+            installation_date AS installationDate,
+            warranty_period AS warrantyPeriod,
+            maintenance_record AS maintenanceRecord,
+            status,
+            description,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM device
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByDeviceType" parameterType="java.lang.String" resultType="cn.tycoding.entity.Device">
+        SELECT
+            id,
+            device_code AS deviceCode,
+            device_name AS deviceName,
+            device_type AS deviceType,
+            model,
+            manufacturer,
+            workshop,
+            location,
+            production_time AS productionTime,
+            installation_date AS installationDate,
+            warranty_period AS warrantyPeriod,
+            maintenance_record AS maintenanceRecord,
+            status,
+            description,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM device
+        WHERE device_type = #{deviceType}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByWorkshop" parameterType="java.lang.String" resultType="cn.tycoding.entity.Device">
+        SELECT
+            id,
+            device_code AS deviceCode,
+            device_name AS deviceName,
+            device_type AS deviceType,
+            model,
+            manufacturer,
+            workshop,
+            location,
+            production_time AS productionTime,
+            installation_date AS installationDate,
+            warranty_period AS warrantyPeriod,
+            maintenance_record AS maintenanceRecord,
+            status,
+            description,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM device
+        WHERE workshop = #{workshop}
+        ORDER BY create_time DESC
+    </select>
+
+    <sql id="DeviceFilterWhere">
+        <where>
+            <if test="deviceCode != null and deviceCode != ''">
+                AND device_code LIKE CONCAT('%', #{deviceCode}, '%')
+            </if>
+            <if test="deviceType != null and deviceType != ''">
+                AND device_type = #{deviceType}
+            </if>
+            <if test="workshop != null and workshop != ''">
+                AND workshop = #{workshop}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectDevicePage" resultType="cn.tycoding.entity.Device">
+        SELECT
+            id,
+            device_code AS deviceCode,
+            device_name AS deviceName,
+            device_type AS deviceType,
+            model,
+            manufacturer,
+            workshop,
+            location,
+            production_time AS productionTime,
+            installation_date AS installationDate,
+            warranty_period AS warrantyPeriod,
+            maintenance_record AS maintenanceRecord,
+            status,
+            description,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM device
+        <include refid="DeviceFilterWhere"/>
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countDevices" resultType="long">
+        SELECT COUNT(1)
+        FROM device
+        <include refid="DeviceFilterWhere"/>
+    </select>
+</mapper>

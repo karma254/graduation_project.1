@@ -1,0 +1,24 @@
+@startuml
+title 图5-7 实时告警模块实现图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "异常检测服务" as Detect
+rectangle "AlertServiceImpl\nAlarmServiceImpl" as AlertSvc
+database "alert / alarm\n告警数据" as AlertDB
+rectangle "DeviceWebSocketHandler\n会话列表与广播" as Handler
+rectangle "WebSocketConfig\n/websocket/device" as Config
+rectangle "前端告警中心\n通知/刷新/处理" as Page
+
+Detect --> AlertSvc : 创建告警
+AlertSvc --> AlertDB : 保存告警
+AlertSvc --> Handler : broadcastAlert()
+Config --> Handler : 注册端点
+Handler --> Page : JSON消息推送
+Page --> AlertSvc : 更新处理状态
+@enduml

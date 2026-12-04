@@ -1,0 +1,18 @@
+@startuml
+title 图4-5 数据采集模块详细设计图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+start
+:定时触发\n@Scheduled 5秒;
+:EnhancedDataSimulator生成数据;
+:温度、压力、振动、湿度、电流、电压;
+:DeviceDataService保存数据;
+:写入 device_data 表;
+:调用异常检测服务;
+:清理过期历史数据;
+stop
+@enduml

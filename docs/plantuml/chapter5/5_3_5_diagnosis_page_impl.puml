@@ -1,0 +1,24 @@
+@startuml
+title 图5-14 智能诊断页面实现图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "diagnosis.html\n设备选择/症状输入" as Page
+rectangle "Vue提交诊断请求" as Vue
+rectangle "DiagnosisController\n/api/diagnosis" as API
+database "Neo4j知识图谱" as KG
+rectangle "诊断结果卡片\n故障/原因/方案/步骤" as Result
+
+Page --> Vue
+Vue --> API : 设备ID或症状
+API --> KG : 查询故障知识
+KG --> API : 匹配结果
+API --> Vue : JSON结果
+Vue --> Result
+Result --> Page
+@enduml

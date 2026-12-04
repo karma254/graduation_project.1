@@ -9,6 +9,18 @@ server:
         same-site: lax
         secure: ${SESSION_COOKIE_SECURE:false}
 
+# 默认关闭虚拟设备数据与随机告警生成；仅在演示环境显式设置为 true 时启用。
+simulation:
+  enabled: ${SIMULATION_ENABLED:false}
+  # 模拟数据中约 3% 触发告警；代码会将配置限制在 2%~5%。
+  alarm-rate-percent: ${SIMULATION_ALARM_RATE_PERCENT:3}
+
+# 自动清理仅淘汰已处理/已归档记录；未处理告警始终保留。
+alert:
+  retention:
+    max-records: ${ALERT_MAX_RECORDS:10}
+    minimum-duration-minutes: ${ALERT_MIN_RETENTION_MINUTES:30}
+
 
 spring:
   flyway:

@@ -1,0 +1,25 @@
+@startuml
+title 图5-1 系统开发与运行环境图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "硬件环境\nIntel Core i5+\n8GB内存 / 512GB硬盘" as HW
+rectangle "操作系统\nWindows 10/11" as OS
+rectangle "运行环境\nJDK 1.8 / Maven 3.6+" as Runtime
+rectangle "后端服务\nSpring Boot 2.6.2\n内嵌 Tomcat" as Backend
+rectangle "前端页面\nThymeleaf + Vue2 + Element UI" as Frontend
+database "MySQL 8.0\n业务数据" as MySQL
+database "Neo4j 4.4\n知识图谱" as Neo4j
+
+HW --> OS
+OS --> Runtime
+Runtime --> Backend
+Backend --> Frontend
+Backend --> MySQL
+Backend --> Neo4j
+@enduml

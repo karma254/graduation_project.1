@@ -1,0 +1,26 @@
+@startuml
+title 图4-10 MySQL业务数据库设计图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam linetype ortho
+
+entity "tb_user\n用户" as U
+entity "device\n设备" as D
+entity "device_data\n采集数据" as DD
+entity "anomaly_record\n异常记录" as AR
+entity "alert/alarm\n告警" as AL
+entity "diagnosis_report\n诊断报告" as DR
+entity "maintenance_record\n维修记录" as MR
+entity "workshop_layout\n车间布局" as WL
+
+U ||--o{ AL : 处理
+D ||--o{ DD : 产生
+D ||--o{ AR : 发生
+AR ||--o{ AL : 触发
+AR ||--o{ DR : 诊断
+D ||--o{ MR : 维护
+WL }o..o{ D : 布局展示
+@enduml

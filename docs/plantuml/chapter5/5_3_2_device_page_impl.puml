@@ -1,0 +1,23 @@
+@startuml
+title 图5-11 设备管理页面实现图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "device.html\n设备表格/筛选/表单" as Page
+rectangle "Vue方法\nloadDevices / viewData / updateStatus" as Vue
+rectangle "/api/device/list\n/api/device/updateStatus" as API
+rectangle "ECharts\n设备数据趋势图" as Chart
+database "device / device_data" as DB
+
+Page --> Vue
+Vue --> API : 查询与维护
+API --> DB
+DB --> Vue : 设备与历史数据
+Vue --> Chart : 渲染趋势
+Vue --> Page : 刷新列表
+@enduml

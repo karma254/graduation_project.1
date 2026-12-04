@@ -1,0 +1,28 @@
+@startuml
+title 图3-2 系统功能模块结构图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam packageStyle rectangle
+
+rectangle "工业设备智能监控与故障诊断系统" as System {
+  rectangle "设备管理\nDeviceController" as M1
+  rectangle "数据采集\nEnhancedDataSimulator" as M2
+  rectangle "异常检测\nAnomalyDetectionService" as M3
+  rectangle "实时告警\nAlert/Alarm + WebSocket" as M4
+  rectangle "智能诊断\nNeo4j + DiagnosisService" as M5
+  rectangle "可视化看板\nECharts + SVG" as M6
+}
+
+M1 --> M2 : 设备基础信息
+M2 --> M3 : 运行数据
+M3 --> M4 : 异常事件
+M4 --> M5 : 告警诊断
+M2 --> M6 : 实时数据
+M4 --> M6 : 告警统计
+M5 --> M6 : 诊断结果
+@enduml

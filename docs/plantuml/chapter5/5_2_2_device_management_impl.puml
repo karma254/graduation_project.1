@@ -1,0 +1,25 @@
+@startuml
+title 图5-4 设备管理模块实现流程图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+actor "前端设备页面" as Page
+rectangle "DeviceController\n/api/device" as C
+rectangle "DeviceServiceImpl\n状态与条件查询" as S
+rectangle "DeviceMapper\nMyBatis接口" as M
+database "device表\n设备基础信息" as DB
+database "device_data表\n历史采集数据" as DataDB
+
+Page --> C : 列表/新增/修改/删除
+C --> S
+S --> M
+M --> DB
+S --> DataDB : 查询设备历史曲线
+DB --> Page : 设备信息与状态
+DataDB --> Page : 运行数据
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+title 图4-3 系统功能结构设计图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "设备管理\n基础信息/状态" as A
+rectangle "数据采集\n模拟/传感器" as B
+rectangle "异常检测\n时序/图像" as C
+rectangle "实时告警\n分级/推送" as D
+rectangle "智能诊断\n图谱推理" as E
+rectangle "数据看板\n图表/孪生" as F
+
+A --> B
+B --> C
+C --> D
+D --> E
+B --> F
+D --> F
+E --> F
+@enduml

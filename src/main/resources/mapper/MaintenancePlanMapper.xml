@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.MaintenancePlanMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.MaintenancePlan" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO maintenance_plan (
+            device_id, maintenance_type, maintenance_cycle, next_maintenance_time, remark, create_time, update_time
+        ) VALUES (
+            #{deviceId}, #{maintenanceType}, #{maintenanceCycle}, #{nextMaintenanceTime}, #{remark}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="cn.tycoding.entity.MaintenancePlan">
+        UPDATE maintenance_plan
+        SET device_id = #{deviceId},
+            maintenance_type = #{maintenanceType},
+            maintenance_cycle = #{maintenanceCycle},
+            next_maintenance_time = #{nextMaintenanceTime},
+            remark = #{remark},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="java.lang.Long">
+        DELETE FROM maintenance_plan WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenancePlan">
+        SELECT
+            id,
+            device_id AS deviceId,
+            maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle,
+            next_maintenance_time AS nextMaintenanceTime,
+            remark,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM maintenance_plan
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.MaintenancePlan">
+        SELECT
+            id,
+            device_id AS deviceId,
+            maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle,
+            next_maintenance_time AS nextMaintenanceTime,
+            remark,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM maintenance_plan
+        ORDER BY next_maintenance_time ASC, create_time DESC
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenancePlan">
+        SELECT
+            id,
+            device_id AS deviceId,
+            maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle,
+            next_maintenance_time AS nextMaintenanceTime,
+            remark,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM maintenance_plan
+        WHERE device_id = #{deviceId}
+        ORDER BY next_maintenance_time ASC
+    </select>
+
+    <select id="selectDuePlans" parameterType="java.util.Date" resultType="cn.tycoding.entity.MaintenancePlan">
+        SELECT
+            id,
+            device_id AS deviceId,
+            maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle,
+            next_maintenance_time AS nextMaintenanceTime,
+            remark,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM maintenance_plan
+        WHERE next_maintenance_time &lt;= #{currentTime}
+        ORDER BY next_maintenance_time ASC
+    </select>
+</mapper>

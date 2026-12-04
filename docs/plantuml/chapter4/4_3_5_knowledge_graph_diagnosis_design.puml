@@ -1,0 +1,23 @@
+@startuml
+title 图4-8 知识图谱智能诊断模块详细设计图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "异常类型/症状" as A
+rectangle "DiagnosisController" as B
+rectangle "DiagnosisKnowledgeGraphService" as C
+database "Neo4j\n故障知识图谱" as KG
+rectangle "故障/原因/方案" as D
+rectangle "DiagnosisReport\n诊断报告" as E
+
+A --> B
+B --> C
+C --> KG : Cypher查询
+KG --> D
+D --> E
+@enduml

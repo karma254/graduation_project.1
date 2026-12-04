@@ -1,0 +1,25 @@
+@startuml
+title 图5-12 实时数据监控页面实现图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "监控页面" as Page
+rectangle "定时刷新\nsetInterval" as Timer
+rectangle "设备数据接口\n/api/device/data/{id}" as API
+database "device_data\n最新与历史数据" as DB
+rectangle "状态展示\n温度/压力/振动/湿度" as Status
+rectangle "趋势图\nECharts" as Chart
+
+Page --> Timer
+Timer --> API
+API --> DB
+DB --> Status
+DB --> Chart
+Status --> Page
+Chart --> Page
+@enduml

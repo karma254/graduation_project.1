@@ -1,0 +1,23 @@
+@startuml
+title 图4-11 Neo4j知识图谱设计示意图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "Device\n设备" as Device
+rectangle "Fault\n故障" as Fault
+rectangle "Symptom\n症状" as Symptom
+rectangle "Cause\n原因" as Cause
+rectangle "Solution\n解决方案" as Solution
+rectangle "Maintenance\n维护策略" as Maintenance
+
+Device --> Fault : HAS_FAULT
+Fault --> Symptom : MANIFESTS_AS
+Fault --> Cause : CAUSED_BY
+Fault --> Solution : HAS_SOLUTION
+Device --> Maintenance : REQUIRES_MAINTENANCE
+@enduml

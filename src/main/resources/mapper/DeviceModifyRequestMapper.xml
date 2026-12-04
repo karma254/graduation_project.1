@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.DeviceModifyRequestMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.DeviceModifyRequest">
+        INSERT INTO device_modify_request (
+            device_id, user_id, request_type, request_content, 
+            status, create_time, update_time
+        ) VALUES (
+            #{deviceId}, #{userId}, #{requestType}, #{requestContent}, 
+            #{status}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DeviceModifyRequest">
+        SELECT * FROM device_modify_request WHERE id = #{id}
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DeviceModifyRequest">
+        SELECT * FROM device_modify_request WHERE device_id = #{deviceId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DeviceModifyRequest">
+        SELECT * FROM device_modify_request WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE device_modify_request 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="update" parameterType="cn.tycoding.entity.DeviceModifyRequest">
+        UPDATE device_modify_request 
+        SET status = #{status}, handler_id = #{handlerId}, 
+            handle_result = #{handleResult}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.DeviceModifyRequest">
+        SELECT * FROM device_modify_request ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="cn.tycoding.entity.DeviceModifyRequest">
+        SELECT * FROM device_modify_request WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+</mapper>

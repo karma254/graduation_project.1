@@ -1,0 +1,36 @@
+@startuml
+title 图3-10 系统用例图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+actor "管理员" as Admin
+actor "运维人员" as Ops
+actor "生产管理人员" as Manager
+
+rectangle "系统用例" {
+  usecase "设备信息管理" as UC1
+  usecase "实时数据监控" as UC2
+  usecase "异常检测" as UC3
+  usecase "告警管理" as UC4
+  usecase "故障智能诊断" as UC5
+  usecase "数据可视化" as UC6
+  usecase "记录导出" as UC7
+  usecase "系统配置" as UC8
+}
+
+Admin --> UC1
+Admin --> UC8
+Ops --> UC2
+Ops --> UC3
+Ops --> UC4
+Ops --> UC5
+Manager --> UC6
+Manager --> UC7
+
+UC3 --> UC4 : <<include>>
+UC4 --> UC5 : <<extend>>
+@enduml

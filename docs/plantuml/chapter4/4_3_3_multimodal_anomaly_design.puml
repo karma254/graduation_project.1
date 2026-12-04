@@ -1,0 +1,25 @@
+@startuml
+title 图4-6 多模态异常检测模块详细设计图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+start
+:输入设备监测数据;
+if (时序数据?) then (是)
+  :静态阈值检测;
+  :滑动窗口3σ检测;
+else (图像数据)
+  :边缘检测;
+  :亮度与颜色方差分析;
+endif
+if (发现异常?) then (是)
+  :保存 anomaly_record;
+  :调用告警服务;
+else (否)
+  :记录正常运行状态;
+endif
+stop
+@enduml

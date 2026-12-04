@@ -1,0 +1,31 @@
+@startuml
+title 图5-2 项目目录结构图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+folder "src/main/java/cn/tycoding" as Java {
+  folder "controller\n控制层" as Controller
+  folder "service\n业务层" as Service
+  folder "mapper\n数据访问接口" as Mapper
+  folder "entity\n实体对象" as Entity
+  folder "config\n系统配置" as Config
+  folder "interceptor\n拦截与切面" as Interceptor
+  folder "init\n初始化" as Init
+}
+
+folder "src/main/resources" as Res {
+  folder "mapper\nMyBatis XML" as MapperXml
+  folder "templates/home\n页面模板" as Templates
+  folder "static\n前端静态资源" as Static
+  file "application.yml\n统一配置" as Yml
+}
+
+file "pom.xml\nMaven依赖" as Pom
+Java --> Res : 配置与资源
+Pom --> Java : 构建项目
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+title 图5-15 数据可视化看板页面实现图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "dashboard.html\nVue + Element UI" as Page
+rectangle "统计接口\n设备/告警/异常/布局" as API
+database "MySQL业务数据" as DB
+rectangle "指标卡片\n设备总数/在线/故障/告警" as Cards
+rectangle "ECharts图表\n饼图/折线图/柱状图" as Charts
+rectangle "SVG数字孪生\n车间设备布局" as Twin
+
+Page --> API : 定时请求
+API --> DB
+DB --> API : 聚合数据
+API --> Cards
+API --> Charts
+API --> Twin
+Cards --> Page
+Charts --> Page
+Twin --> Page
+@enduml

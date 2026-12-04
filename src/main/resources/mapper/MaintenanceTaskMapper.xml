@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.MaintenanceTaskMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.MaintenanceTask" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO maintenance_task (
+            plan_id, device_id, maintenance_type, maintenance_cycle, scheduled_time,
+            status, execution_time, executor, execution_result, remark, create_time, update_time
+        ) VALUES (
+            #{planId}, #{deviceId}, #{maintenanceType}, #{maintenanceCycle}, #{scheduledTime},
+            #{status}, #{executionTime}, #{executor}, #{executionResult}, #{remark}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceTask">
+        SELECT
+            id, plan_id AS planId, device_id AS deviceId, maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle, scheduled_time AS scheduledTime, status,
+            execution_time AS executionTime, executor, execution_result AS executionResult,
+            remark, create_time AS createTime, update_time AS updateTime
+        FROM maintenance_task
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByPlanIdAndScheduledTime" resultType="cn.tycoding.entity.MaintenanceTask">
+        SELECT
+            id, plan_id AS planId, device_id AS deviceId, maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle, scheduled_time AS scheduledTime, status,
+            execution_time AS executionTime, executor, execution_result AS executionResult,
+            remark, create_time AS createTime, update_time AS updateTime
+        FROM maintenance_task
+        WHERE plan_id = #{planId}
+          AND scheduled_time = #{scheduledTime}
+        LIMIT 1
+    </select>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.MaintenanceTask">
+        SELECT
+            id, plan_id AS planId, device_id AS deviceId, maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle, scheduled_time AS scheduledTime, status,
+            execution_time AS executionTime, executor, execution_result AS executionResult,
+            remark, create_time AS createTime, update_time AS updateTime
+        FROM maintenance_task
+        ORDER BY scheduled_time DESC, create_time DESC
+    </select>
+
+    <select id="selectByFilters" resultType="cn.tycoding.entity.MaintenanceTask">
+        SELECT
+            id, plan_id AS planId, device_id AS deviceId, maintenance_type AS maintenanceType,
+            maintenance_cycle AS maintenanceCycle, scheduled_time AS scheduledTime, status,
+            execution_time AS executionTime, executor, execution_result AS executionResult,
+            remark, create_time AS createTime, update_time AS updateTime
+        FROM maintenance_task
+        <where>
+            <if test="deviceId != null">
+                AND device_id = #{deviceId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="startTime != null">
+                AND scheduled_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND scheduled_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY scheduled_time DESC, create_time DESC
+    </select>
+
+    <update id="updateExecute">
+        UPDATE maintenance_task
+        SET executor = #{executor},
+            execution_result = #{executionResult},
+            remark = #{remark},
+            execution_time = #{executionTime},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE maintenance_task
+        SET status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper>

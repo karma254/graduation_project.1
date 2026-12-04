@@ -1,0 +1,26 @@
+@startuml
+title 图3-5 多模态异常检测模块需求流程图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+start
+:接收设备数据;
+if (检测对象?) then (时序数据)
+  :静态阈值检测\n温度/压力/振动/电流等;
+  :动态阈值检测\n滑动窗口与3σ原则;
+else (图像数据)
+  :图像预处理;
+  :边缘、亮度、颜色特征分析;
+endif
+if (判定异常?) then (是)
+  :写入 anomaly_record;
+  :生成告警事件;
+  :进入诊断流程;
+else (否)
+  :保持正常状态;
+endif
+stop
+@enduml

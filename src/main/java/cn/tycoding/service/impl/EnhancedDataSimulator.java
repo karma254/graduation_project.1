@@ -3,42 +3,50 @@ package cn.tycoding.service.impl;
 import cn.tycoding.entity.Device;
 import cn.tycoding.entity.DeviceData;
 import cn.tycoding.hardware.HardwareAcquisitionStore;
+import cn.tycoding.service.AlarmService;
 import cn.tycoding.service.AnomalyDetectionService;
 import cn.tycoding.service.DeviceDataService;
 import cn.tycoding.service.DeviceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
 @Component
-@ConditionalOnProperty(name = "simulation.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "simulation.enabled", havingValue = "true")
 public class EnhancedDataSimulator {
 
     private static final Logger log = LoggerFactory.getLogger(EnhancedDataSimulator.class);
-    private static final int ANOMALY_PROBABILITY_PERCENT = 2;
     private static final int RETENTION_DAYS = 7;
 
     private final DeviceService deviceService;
     private final DeviceDataService deviceDataService;
     private final AnomalyDetectionService anomalyDetectionService;
     private final HardwareAcquisitionStore hardwareStore;
+    private final AlarmService alarmService;
     private final Random random = new Random();
+
+    @Value("${simulation.alarm-rate-percent:3}")
+    private int configuredAlarmRatePercent = 3;
 
     public EnhancedDataSimulator(DeviceService deviceService,
                                  DeviceDataService deviceDataService,
                                  AnomalyDetectionService anomalyDetectionService,
-                                 HardwareAcquisitionStore hardwareStore) {
+                                 HardwareAcquisitionStore hardwareStore,
+                                 AlarmService alarmService) {
         this.deviceService = deviceService;
         this.deviceDataService = deviceDataService;
         this.anomalyDetectionService = anomalyDetectionService;
         this.hardwareStore = hardwareStore;
+        this.alarmService = alarmService;
     }
 
     @Scheduled(fixedRate = 30000)
@@ -51,30 +59,33 @@ public class EnhancedDataSimulator {
             devices = deviceService.getAllDevices();
         }
 
-        int savedCount = 0;
+        List<Long> sampledDeviceIds = new ArrayList<>();
         int anomalyCount = 0;
+        int availableAlarmSlots = alarmService.availableSimulationAlarmSlots();
         Long realDeviceId = hardwareStore.managedDeviceId();
-        for (Device device : devices) {
-            if (device.getId().equals(realDeviceId)) continue;
-            DeviceData deviceData = buildDeviceData(device);
-            deviceDataService.saveDeviceData(deviceData);
-            savedCount++;
+        try {
+            for (Device device : devices) {
+                if (device.getId().equals(realDeviceId)) continue;
+                DeviceData deviceData = buildDeviceData(device, availableAlarmSlots > 0);
+                deviceDataService.saveDeviceData(deviceData);
+                sampledDeviceIds.add(device.getId());
 
-            boolean anomalyDetected = anomalyDetectionService.detectAnomaly(deviceData, device.getDeviceType());
-            if (anomalyDetected) {
-                anomalyCount++;
-                deviceService.updateDeviceStatus(device.getId(), 2);
-            } else {
-                deviceService.updateDeviceStatus(device.getId(), 1);
+                boolean anomalyDetected = anomalyDetectionService.detectAnomaly(deviceData, device.getDeviceType());
+                if (anomalyDetected) {
+                    anomalyCount++;
+                    availableAlarmSlots = Math.max(0, availableAlarmSlots - 1);
+                }
+
+                log.debug("Persisted simulation record for deviceId={}, deviceCode={}, anomalyDetected={}",
+                        device.getId(), device.getDeviceCode(), anomalyDetected);
             }
-
-            log.info("Persisted simulation record for deviceId={}, deviceCode={}, anomalyDetected={}",
-                    device.getId(), device.getDeviceCode(), anomalyDetected);
+        } finally {
+            deviceService.refreshStatusesFromAlarms(sampledDeviceIds);
         }
 
         int cleanedCount = deviceDataService.cleanupExpiredData(RETENTION_DAYS);
         log.info("Completed simulation cycle, devices={}, saved={}, anomalies={}, expiredDeleted={}",
-                devices.size(), savedCount, anomalyCount, cleanedCount);
+                devices.size(), sampledDeviceIds.size(), anomalyCount, cleanedCount);
     }
 
     private void bootstrapDemoDevices() {
@@ -103,14 +114,15 @@ public class EnhancedDataSimulator {
         log.info("Bootstrapped demo devices with suffix {}", suffix);
     }
 
-    private DeviceData buildDeviceData(Device device) {
+    private DeviceData buildDeviceData(Device device, boolean allowAnomaly) {
         DeviceData deviceData = new DeviceData();
         deviceData.setDeviceId(device.getId());
         deviceData.setCollectTime(new Date());
         deviceData.setCreateTime(new Date());
 
         DeviceRange range = resolveRange(device.getDeviceType());
-        boolean isAnomaly = random.nextInt(100) < ANOMALY_PROBABILITY_PERCENT;
+        int alarmRatePercent = Math.max(2, Math.min(configuredAlarmRatePercent, 5));
+        boolean isAnomaly = allowAnomaly && random.nextInt(100) < alarmRatePercent;
         String anomalyField = null;
 
         deviceData.setTemperature(randomValue(range.temperatureMin, range.temperatureMax, 0.1));
@@ -121,7 +133,7 @@ public class EnhancedDataSimulator {
         deviceData.setHumidity(randomValue(range.humidityMin, range.humidityMax, 0.1));
 
         if (isAnomaly) {
-            anomalyField = injectAnomaly(deviceData, range);
+            anomalyField = injectAnomaly(deviceData);
         }
 
         deviceData.setOtherData(String.format("{\"isAnomaly\":%s,\"anomalyField\":%s}",
@@ -131,20 +143,20 @@ public class EnhancedDataSimulator {
         return deviceData;
     }
 
-    private String injectAnomaly(DeviceData deviceData, DeviceRange range) {
+    private String injectAnomaly(DeviceData deviceData) {
         int anomalyType = random.nextInt(4);
         switch (anomalyType) {
             case 0:
-                deviceData.setTemperature(outsideRange(range.temperatureMin, range.temperatureMax));
+                deviceData.setTemperature(outsideRange(20, 80));
                 return "temperature";
             case 1:
-                deviceData.setPressure(outsideRange(range.pressureMin, range.pressureMax));
+                deviceData.setPressure(outsideRange(1, 10));
                 return "pressure";
             case 2:
-                deviceData.setVibration(outsideRange(range.vibrationMin, range.vibrationMax));
+                deviceData.setVibration(outsideRange(0, 5));
                 return "vibration";
             default:
-                deviceData.setCurrent(outsideRange(range.currentMin, range.currentMax));
+                deviceData.setCurrent(outsideRange(5, 20));
                 return "current";
         }
     }
@@ -171,9 +183,10 @@ public class EnhancedDataSimulator {
             return new DeviceRange(20, 80, 1, 5, 0, 5, 5, 15, 210, 240, 35, 70);
         }
         if ("Air Compressor".equals(deviceType)) {
-            return new DeviceRange(30, 90, 7, 10, 0, 8, 10, 30, 215, 245, 30, 65);
+            // Keep normal samples inside AnomalyDetectionService's shared thresholds.
+            return new DeviceRange(30, 80, 7, 10, 0, 5, 10, 20, 215, 245, 30, 65);
         }
-        return new DeviceRange(20, 80, 1, 10, 0, 8, 5, 20, 210, 245, 30, 70);
+        return new DeviceRange(20, 80, 1, 10, 0, 5, 5, 20, 210, 245, 30, 70);
     }
 
     private static class DeviceRange {

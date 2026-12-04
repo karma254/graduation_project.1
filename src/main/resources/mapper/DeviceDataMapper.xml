@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.DeviceDataMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.DeviceData">
+        INSERT INTO device_data (
+            device_id, collect_time, temperature, pressure, 
+            vibration, humidity, current, voltage, other_data, create_time
+        ) VALUES (
+            #{deviceId}, #{collectTime}, #{temperature}, #{pressure}, 
+            #{vibration}, #{humidity}, #{current}, #{voltage}, #{otherData}, NOW()
+        )
+    </insert>
+
+    <sql id="DeviceDataColumns">
+        id,
+        device_id AS deviceId,
+        collect_time AS collectTime,
+        temperature,
+        pressure,
+        vibration,
+        humidity,
+        current,
+        voltage,
+        other_data AS otherData,
+        create_time AS createTime
+    </sql>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DeviceData">
+        SELECT <include refid="DeviceDataColumns"/>
+        FROM device_data
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DeviceData">
+        SELECT <include refid="DeviceDataColumns"/>
+        FROM device_data
+        WHERE device_id = #{deviceId}
+        ORDER BY collect_time DESC
+    </select>
+
+    <select id="selectLatestByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DeviceData">
+        SELECT <include refid="DeviceDataColumns"/>
+        FROM device_data
+        WHERE device_id = #{deviceId}
+        ORDER BY collect_time DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.DeviceData">
+        SELECT <include refid="DeviceDataColumns"/>
+        FROM device_data
+        ORDER BY collect_time DESC
+    </select>
+
+    <select id="selectByDeviceIdAndTimeRange" parameterType="java.util.Map" resultType="cn.tycoding.entity.DeviceData">
+        SELECT <include refid="DeviceDataColumns"/>
+        FROM device_data 
+        WHERE device_id = #{deviceId} 
+        AND collect_time BETWEEN #{startTime} AND #{endTime} 
+        ORDER BY collect_time ASC
+    </select>
+</mapper>

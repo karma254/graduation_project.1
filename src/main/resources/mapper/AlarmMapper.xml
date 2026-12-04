@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.AlarmMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.Alarm" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO alarm (
+            device_id, anomaly_record_id, alarm_level, alarm_time, alarm_status, handler, handle_time, handle_remark
+        ) VALUES (
+            #{deviceId}, #{anomalyRecordId}, #{alarmLevel}, #{alarmTime}, #{alarmStatus}, #{handler}, #{handleTime}, #{handleRemark}
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Alarm">
+        SELECT
+            id,
+            device_id AS deviceId,
+            anomaly_record_id AS anomalyRecordId,
+            alarm_level AS alarmLevel,
+            alarm_time AS alarmTime,
+            alarm_status AS alarmStatus,
+            handler,
+            handle_time AS handleTime,
+            handle_remark AS handleRemark
+        FROM alarm
+        WHERE id = #{id}
+    </select>
+
+    <resultMap id="alertDetails" type="cn.tycoding.entity.AlarmDetails" autoMapping="true">
+        <id property="id" column="id"/>
+        <association property="device" javaType="cn.tycoding.entity.Device" notNullColumn="matched_device_id">
+            <id property="id" column="matched_device_id"/>
+            <result property="deviceCode" column="device_code"/>
+            <result property="deviceName" column="device_name"/>
+        </association>
+        <association property="anomaly" javaType="cn.tycoding.entity.AnomalyRecord" notNullColumn="matched_anomaly_id">
+            <id property="id" column="matched_anomaly_id"/>
+            <result property="anomalyType" column="anomaly_type"/>
+            <result property="description" column="description"/>
+            <result property="anomalyValue" column="anomaly_value"/>
+            <result property="normalRange" column="normal_range"/>
+            <result property="anomalyTime" column="anomaly_time"/>
+        </association>
+    </resultMap>
+
+    <sql id="alertStatusCode">
+        CASE WHEN a.alarm_status LIKE '%已处理%' OR a.alarm_status LIKE '%已归档%' THEN 2
+             WHEN a.alarm_status LIKE '%处理中%' THEN 1 ELSE 0 END
+    </sql>
+
+    <sql id="alertDetailsSelect">
+        SELECT a.id, a.device_id, a.anomaly_record_id, a.alarm_level, a.alarm_time,
+               a.handler, a.handle_time, a.handle_remark, <include refid="alertStatusCode"/> AS status_code,
+               d.id AS matched_device_id, d.device_code, d.device_name,
+               ar.id AS matched_anomaly_id, ar.anomaly_type, ar.description,
+               ar.anomaly_value, ar.normal_range, ar.anomaly_time
+        FROM alarm a
+        LEFT JOIN device d ON d.id = a.device_id
+        LEFT JOIN anomaly_record ar ON ar.id = a.anomaly_record_id
+    </sql>
+
+    <select id="selectVisibleDetails" resultMap="alertDetails">
+        <include refid="alertDetailsSelect"/>
+        LEFT JOIN (
+            SELECT id FROM alarm ORDER BY alarm_time DESC, id DESC LIMIT #{limit}
+        ) recent ON recent.id = a.id
+        WHERE recent.id IS NOT NULL OR a.alarm_status IS NULL OR a.alarm_status NOT IN ('已处理', '已归档')
+        ORDER BY a.alarm_time DESC, a.id DESC
+    </select>
+
+    <select id="selectDetailsByStatus" resultMap="alertDetails">
+        <include refid="alertDetailsSelect"/>
+        WHERE <include refid="alertStatusCode"/> = #{status}
+        ORDER BY a.alarm_time DESC, a.id DESC
+    </select>
+
+    <select id="selectDetailsById" resultMap="alertDetails">
+        <include refid="alertDetailsSelect"/>
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectAlertStats" resultType="java.util.Map">
+        SELECT COUNT(*) AS total,
+               COUNT(CASE WHEN status_code = 0 THEN 1 END) AS unhandled,
+               COUNT(CASE WHEN status_code = 1 THEN 1 END) AS processing,
+               COUNT(CASE WHEN status_code = 2 THEN 1 END) AS handled,
+               COUNT(CASE WHEN alarm_time &gt;= #{dayStart} AND alarm_time &lt; #{nextDayStart} THEN 1 END) AS today
+        FROM (SELECT a.alarm_time, <include refid="alertStatusCode"/> AS status_code FROM alarm a) classified
+    </select>
+
+    <select id="selectByFilters" resultType="cn.tycoding.entity.Alarm">
+        SELECT
+            id,
+            device_id AS deviceId,
+            anomaly_record_id AS anomalyRecordId,
+            alarm_level AS alarmLevel,
+            alarm_time AS alarmTime,
+            alarm_status AS alarmStatus,
+            handler,
+            handle_time AS handleTime,
+            handle_remark AS handleRemark
+        FROM alarm
+        <where>
+            <if test="deviceId != null">
+                AND device_id = #{deviceId}
+            </if>
+            <if test="alarmLevel != null and alarmLevel != ''">
+                AND alarm_level = #{alarmLevel}
+            </if>
+            <if test="alarmStatus != null and alarmStatus != ''">
+                AND alarm_status = #{alarmStatus}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND alarm_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND alarm_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY alarm_time DESC
+    </select>
+
+    <select id="selectUnprocessed" resultType="cn.tycoding.entity.Alarm">
+        SELECT
+            id,
+            device_id AS deviceId,
+            anomaly_record_id AS anomalyRecordId,
+            alarm_level AS alarmLevel,
+            alarm_time AS alarmTime,
+            alarm_status AS alarmStatus,
+            handler,
+            handle_time AS handleTime,
+            handle_remark AS handleRemark
+        FROM alarm
+        WHERE alarm_status IS NULL OR alarm_status NOT IN ('已处理', '已归档')
+        ORDER BY alarm_time DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE alarm
+        SET alarm_status = #{alarmStatus}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateHandler">
+        UPDATE alarm
+        SET handler = #{handler},
+            handle_time = #{handleTime},
+            handle_remark = #{handleRemark},
+            alarm_status = #{alarmStatus}
+        WHERE id = #{id}
+          AND (alarm_status IS NULL OR (alarm_status NOT LIKE '%已处理%' AND alarm_status NOT LIKE '%已归档%'))
+    </update>
+
+    <select id="countToday" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM alarm
+        WHERE DATE(alarm_time) = CURDATE()
+    </select>
+
+    <select id="countUnprocessed" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM alarm
+        WHERE alarm_status IS NULL OR alarm_status NOT IN ('已处理', '已归档')
+    </select>
+
+    <select id="countByLevel" resultType="java.util.Map">
+        SELECT alarm_level AS alarmLevel, COUNT(*) AS count
+        FROM alarm
+        GROUP BY alarm_level
+        ORDER BY count DESC
+    </select>
+
+    <select id="countByDevice" resultType="java.util.Map">
+        SELECT device_id AS deviceId, COUNT(*) AS count
+        FROM alarm
+        GROUP BY device_id
+        ORDER BY count DESC
+    </select>
+</mapper>

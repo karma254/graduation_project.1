@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.DiagnosisReportMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.DiagnosisReport" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO diagnosis_report (
+            anomaly_record_id, alarm_id, diagnosis_time, possible_faults, recommended_solutions, diagnosis_confidence
+        ) VALUES (
+            #{anomalyRecordId}, #{alarmId}, #{diagnosisTime}, #{possibleFaults}, #{recommendedSolutions}, #{diagnosisConfidence}
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DiagnosisReport">
+        SELECT
+            id,
+            anomaly_record_id AS anomalyRecordId,
+            alarm_id AS alarmId,
+            diagnosis_time AS diagnosisTime,
+            possible_faults AS possibleFaults,
+            recommended_solutions AS recommendedSolutions,
+            diagnosis_confidence AS diagnosisConfidence
+        FROM diagnosis_report
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByAnomalyRecordId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DiagnosisReport">
+        SELECT
+            id,
+            anomaly_record_id AS anomalyRecordId,
+            alarm_id AS alarmId,
+            diagnosis_time AS diagnosisTime,
+            possible_faults AS possibleFaults,
+            recommended_solutions AS recommendedSolutions,
+            diagnosis_confidence AS diagnosisConfidence
+        FROM diagnosis_report
+        WHERE anomaly_record_id = #{anomalyRecordId}
+        ORDER BY diagnosis_time DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectByAlarmId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.DiagnosisReport">
+        SELECT
+            id,
+            anomaly_record_id AS anomalyRecordId,
+            alarm_id AS alarmId,
+            diagnosis_time AS diagnosisTime,
+            possible_faults AS possibleFaults,
+            recommended_solutions AS recommendedSolutions,
+            diagnosis_confidence AS diagnosisConfidence
+        FROM diagnosis_report
+        WHERE alarm_id = #{alarmId}
+        ORDER BY diagnosis_time DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectByDeviceId" resultType="cn.tycoding.entity.DiagnosisReport">
+        SELECT
+            dr.id,
+            dr.anomaly_record_id AS anomalyRecordId,
+            dr.alarm_id AS alarmId,
+            dr.diagnosis_time AS diagnosisTime,
+            dr.possible_faults AS possibleFaults,
+            dr.recommended_solutions AS recommendedSolutions,
+            dr.diagnosis_confidence AS diagnosisConfidence
+        FROM diagnosis_report dr
+        INNER JOIN anomaly_record ar ON dr.anomaly_record_id = ar.id
+        LEFT JOIN alarm a ON dr.alarm_id = a.id
+        WHERE ar.device_id = #{deviceId}
+           OR a.device_id = #{deviceId}
+        ORDER BY dr.diagnosis_time DESC
+    </select>
+</mapper>

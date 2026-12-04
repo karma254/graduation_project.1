@@ -1,0 +1,27 @@
+@startuml
+title 图4-4 设备管理模块详细设计图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+actor "运维人员/管理员" as User
+rectangle "device.html\n设备管理页面" as Page
+rectangle "DeviceController\n/api/device" as Controller
+rectangle "DeviceServiceImpl\n业务处理" as Service
+rectangle "DeviceMapper\n数据访问" as Mapper
+database "device表\n设备基础信息" as DB
+database "device_data表\n历史运行数据" as DataDB
+
+User --> Page
+Page --> Controller : 增删改查/筛选
+Controller --> Service
+Service --> Mapper
+Mapper --> DB
+Service --> DataDB : 查询历史数据
+DB --> Page : 设备状态
+DataDB --> Page : 趋势数据
+@enduml

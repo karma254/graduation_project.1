@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.MaintenanceExecutionMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.MaintenanceExecution" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO maintenance_execution (
+            task_id, solution_id, fault_id, device_id, user_id, 
+            execution_steps, used_tools, execution_result, 
+            status, start_time, end_time, 
+            remark, reviewer_id, review_result, review_remark, review_time,
+            create_time, update_time
+        ) VALUES (
+            #{taskId}, #{solutionId}, #{faultId}, #{deviceId}, #{userId}, 
+            #{executionSteps}, #{usedTools}, #{executionResult}, 
+            #{status}, #{startTime}, #{endTime}, 
+            #{remark}, #{reviewerId}, #{reviewResult}, #{reviewRemark}, #{reviewTime},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceExecution">
+        SELECT * FROM maintenance_execution WHERE id = #{id}
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceExecution">
+        SELECT * FROM maintenance_execution WHERE device_id = #{deviceId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByFaultId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceExecution">
+        SELECT * FROM maintenance_execution WHERE fault_id = #{faultId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceExecution">
+        SELECT * FROM maintenance_execution WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByTaskId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceExecution">
+        SELECT * FROM maintenance_execution WHERE task_id = #{taskId} ORDER BY create_time, id
+    </select>
+
+    <update id="update" parameterType="cn.tycoding.entity.MaintenanceExecution">
+        UPDATE maintenance_execution 
+        SET task_id = #{taskId}, solution_id = #{solutionId}, fault_id = #{faultId}, 
+            device_id = #{deviceId}, user_id = #{userId}, 
+            execution_steps = #{executionSteps}, used_tools = #{usedTools}, 
+            execution_result = #{executionResult}, status = #{status}, 
+            start_time = #{startTime}, end_time = #{endTime}, 
+            remark = #{remark}, reviewer_id = #{reviewerId},
+            review_result = #{reviewResult}, review_remark = #{reviewRemark},
+            review_time = #{reviewTime}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateDetailsIfEditable" parameterType="cn.tycoding.entity.MaintenanceExecution">
+        UPDATE maintenance_execution
+        SET solution_id = #{solutionId}, fault_id = #{faultId},
+            execution_steps = #{executionSteps}, used_tools = #{usedTools},
+            remark = #{remark}, update_time = NOW()
+        WHERE id = #{id} AND status IN (0, 1, 5)
+    </update>
+
+    <update id="submitIfEditable">
+        UPDATE maintenance_execution
+        SET status = 2, execution_result = #{executionResult}, remark = #{remark},
+            end_time = NOW(), update_time = NOW()
+        WHERE id = #{id} AND status IN (1, 5)
+    </update>
+
+    <update id="reviewIfPending">
+        UPDATE maintenance_execution
+        SET status = #{nextStatus}, reviewer_id = #{reviewerId},
+            review_result = #{reviewResult}, review_remark = #{reviewRemark},
+            review_time = NOW(), update_time = NOW()
+        WHERE id = #{id} AND status = 2
+    </update>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE maintenance_execution 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id} AND status = 0 AND #{status} = 1
+    </update>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.MaintenanceExecution">
+        SELECT * FROM maintenance_execution ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="cn.tycoding.entity.MaintenanceExecution">
+        SELECT * FROM maintenance_execution WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+
+    <sql id="listConditions">
+        <where>
+            <if test="status != null">AND e.status = #{status}</if>
+            <if test="userId != null">AND e.user_id = #{userId}</if>
+            <if test="deviceCode != null and deviceCode != ''">
+                AND INSTR(BINARY COALESCE(d.device_code, CAST(e.device_id AS CHAR), ''),
+                          BINARY #{deviceCode}) > 0
+            </if>
+        </where>
+    </sql>
+
+    <select id="countListRows" resultType="int">
+        SELECT COUNT(*)
+        FROM maintenance_execution e
+        LEFT JOIN device d ON d.id = e.device_id
+        <include refid="listConditions"/>
+    </select>
+
+    <select id="selectListRows" resultType="java.util.HashMap">
+        SELECT e.id AS id, e.task_id AS taskId, e.solution_id AS solutionId,
+               e.fault_id AS faultId, e.device_id AS deviceId, e.user_id AS userId,
+               e.execution_steps AS executionSteps, e.used_tools AS usedTools,
+               e.execution_result AS executionResult, e.status AS status,
+               e.start_time AS startTime, e.end_time AS endTime, e.remark AS remark,
+               e.reviewer_id AS reviewerId, e.review_result AS reviewResult,
+               e.review_remark AS reviewRemark, e.review_time AS reviewTime,
+               e.remark AS faultDescription, e.execution_steps AS maintenancePlan,
+               e.execution_result AS result,
+               COALESCE(t.task_name,
+                   CASE WHEN e.task_id IS NULL THEN '历史记录（未关联任务）'
+                        ELSE CONCAT('任务 ', e.task_id) END) AS taskName,
+               COALESCE(d.device_code, CAST(e.device_id AS CHAR), '') AS deviceCode,
+               COALESCE(d.device_name, '') AS deviceName,
+               COALESCE(NULLIF(TRIM(executor.real_name), ''), NULLIF(TRIM(executor.username), ''),
+                   CASE WHEN e.user_id IS NULL THEN '' ELSE CONCAT('用户 ', e.user_id) END) AS executor,
+               COALESCE(NULLIF(TRIM(reviewer.real_name), ''), NULLIF(TRIM(reviewer.username), ''),
+                   CASE WHEN e.reviewer_id IS NULL THEN '' ELSE CONCAT('用户 ', e.reviewer_id) END) AS reviewer
+        FROM maintenance_execution e
+        LEFT JOIN task t ON t.id = e.task_id
+        LEFT JOIN device d ON d.id = e.device_id
+        LEFT JOIN tb_user executor ON executor.id = e.user_id
+        LEFT JOIN tb_user reviewer ON reviewer.id = e.reviewer_id
+        <include refid="listConditions"/>
+        ORDER BY e.create_time DESC, e.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+</mapper>

@@ -1,0 +1,23 @@
+@startuml
+title 图3-6 实时告警状态流转图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+[*] --> "异常记录生成"
+"异常记录生成" --> "告警生成" : 等级划分
+"告警生成" --> "前端通知" : WebSocket
+"前端通知" --> "未处理"
+"未处理" --> "处理中" : 接单处理
+"处理中" --> "已处理" : 填写处理结果
+"未处理" --> "已处理" : 直接确认
+"已处理" --> [*]
+
+note right of "告警生成"
+温度/振动：高
+压力：中
+其他：低
+end note
+@enduml

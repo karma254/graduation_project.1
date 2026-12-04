@@ -1,0 +1,25 @@
+@startuml
+title 图3-3 设备管理模块需求流程图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+start
+:进入设备管理页面;
+:调用 /api/device/list;
+:按编号、类型、车间、状态筛选;
+if (维护设备信息?) then (是)
+  :新增/编辑/删除设备;
+  :DeviceService处理业务;
+  :DeviceMapper写入MySQL;
+else (否)
+  :查看设备详情与历史数据;
+endif
+if (检测到状态变化?) then (是)
+  :更新在线/离线/故障状态;
+endif
+:前端刷新设备列表与趋势图;
+stop
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+title 图4-13 告警处理流程图
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+start
+:异常触发告警;
+:WebSocket推送前端;
+:运维人员查看详情;
+:状态改为处理中;
+:现场处理或维修;
+:填写处理人、时间、备注;
+:状态改为已处理;
+stop
+@enduml

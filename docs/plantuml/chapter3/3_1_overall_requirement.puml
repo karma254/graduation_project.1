@@ -1,0 +1,33 @@
+@startuml
+title 图3-1 系统总体需求闭环图
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam ArrowColor #374151
+
+actor "运维人员" as Ops
+actor "管理人员" as Manager
+actor "管理员" as Admin
+
+rectangle "数据采集\n传感器/模拟数据" as A
+rectangle "状态监控\n设备运行状态" as B
+rectangle "异常检测\n时序/图像" as C
+rectangle "实时告警\nWebSocket推送" as D
+rectangle "智能诊断\nNeo4j知识图谱" as E
+rectangle "可视化与闭环\n看板/处理记录" as F
+
+Admin --> A
+Ops --> B
+Manager --> F
+
+A --> B
+B --> C
+C --> D
+D --> E
+E --> F
+F --> B : 状态反馈
+@enduml

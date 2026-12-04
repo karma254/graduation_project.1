@@ -1,0 +1,23 @@
+@startuml
+title 图5-6 多模态异常检测实现图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "设备采集数据\nDeviceData" as Data
+rectangle "AnomalyDetectionService\n时序阈值检测" as Detect
+database "anomaly_record\n异常记录" as AR
+rectangle "AlarmService\n告警生成" as Alarm
+rectangle "DiagnosisReportService\n诊断报告" as Report
+rectangle "图像检测页面\nimage-anomaly.html" as ImagePage
+
+Data --> Detect : 温度/压力/振动等
+Detect --> AR : 异常类型/数值/范围
+AR --> Alarm : 按级别生成告警
+AR --> Report : 触发智能诊断
+ImagePage ..> Detect : 图像检测设计入口
+@enduml

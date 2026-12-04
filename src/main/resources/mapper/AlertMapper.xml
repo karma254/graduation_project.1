@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.AlertMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.Alert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO alert (
+            anomaly_id, alert_level, alert_time, 
+            alert_message, status, handler, handle_time, 
+            handle_remark, create_time, update_time
+        ) VALUES (
+            #{anomalyId}, #{alertLevel}, #{alertTime}, 
+            #{alertMessage}, #{status}, #{handler}, #{handleTime}, 
+            #{handleRemark}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Alert">
+        SELECT * FROM alert WHERE id = #{id}
+    </select>
+
+    <select id="selectByAnomalyId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Alert">
+        SELECT * FROM alert WHERE anomaly_id = #{anomalyId}
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Alert">
+        SELECT a.*
+        FROM alert a
+        INNER JOIN anomaly_record r ON a.anomaly_id = r.id
+        WHERE r.device_id = #{deviceId}
+        ORDER BY a.alert_time DESC
+    </select>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE alert 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateHandleInfo" parameterType="java.util.Map">
+        UPDATE alert 
+        SET handler = #{handler}, handle_time = #{handleTime}, 
+            handle_remark = #{handleRemark}, status = 2, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusByCurrentStatus" parameterType="java.util.Map">
+        UPDATE alert
+        SET status = #{toStatus},
+            handler = #{handler},
+            handle_time = #{handleTime},
+            handle_remark = #{handleRemark},
+            update_time = NOW()
+        WHERE status = #{fromStatus}
+    </update>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.Alert">
+        SELECT * FROM alert ORDER BY alert_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="cn.tycoding.entity.Alert">
+        SELECT * FROM alert WHERE status = #{status} ORDER BY alert_time DESC
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(1) FROM alert WHERE status = #{status}
+    </select>
+
+    <select id="selectByAlertType" parameterType="java.lang.String" resultType="cn.tycoding.entity.Alert">
+        SELECT * FROM alert WHERE alert_message LIKE CONCAT('%', #{alertType}, '%') ORDER BY alert_time DESC
+    </select>
+</mapper>

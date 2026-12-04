@@ -1,0 +1,30 @@
+@startuml
+title 图5-10 前端页面结构实现图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "Thymeleaf模板\n统一页面路由" as Thy
+rectangle "Vue实例\n数据绑定/事件处理" as Vue
+rectangle "Element UI\n表格/表单/弹窗" as Element
+rectangle "vue-resource/Ajax\n调用后端接口" as Ajax
+rectangle "ECharts/SVG\n图表与布局展示" as Chart
+
+folder "主要页面" as Pages {
+  rectangle "device.html" as Device
+  rectangle "alert.html" as Alert
+  rectangle "diagnosis.html" as Diagnosis
+  rectangle "dashboard.html" as Dashboard
+  rectangle "image-anomaly.html" as Image
+}
+
+Thy --> Vue
+Vue --> Element
+Vue --> Ajax
+Vue --> Chart
+Vue --> Pages
+@enduml

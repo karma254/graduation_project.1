@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.AnomalyRecordMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.AnomalyRecord" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO anomaly_record (
+            device_id, anomaly_time, anomaly_type, anomaly_value, 
+            normal_range, description, status, create_time, update_time
+        ) VALUES (
+            #{deviceId}, #{anomalyTime}, #{anomalyType}, #{anomalyValue}, 
+            #{normalRange}, #{description}, #{status}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.AnomalyRecord">
+        SELECT * FROM anomaly_record WHERE id = #{id}
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.AnomalyRecord">
+        SELECT * FROM anomaly_record WHERE device_id = #{deviceId} ORDER BY anomaly_time DESC
+    </select>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE anomaly_record 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.AnomalyRecord">
+        SELECT * FROM anomaly_record ORDER BY anomaly_time DESC
+    </select>
+
+    <select id="selectByTimeRange" parameterType="java.util.Map" resultType="cn.tycoding.entity.AnomalyRecord">
+        SELECT * FROM anomaly_record 
+        WHERE anomaly_time BETWEEN #{startTime} AND #{endTime} 
+        ORDER BY anomaly_time DESC
+    </select>
+
+    <select id="selectByDeviceIdAndTimeRange" parameterType="java.util.Map" resultType="cn.tycoding.entity.AnomalyRecord">
+        SELECT * FROM anomaly_record 
+        WHERE device_id = #{deviceId} 
+        AND anomaly_time BETWEEN #{startTime} AND #{endTime} 
+        ORDER BY anomaly_time DESC
+    </select>
+
+    <select id="selectByAnomalyType" parameterType="java.lang.String" resultType="cn.tycoding.entity.AnomalyRecord">
+        SELECT * FROM anomaly_record 
+        WHERE anomaly_type = #{anomalyType} 
+        ORDER BY anomaly_time DESC
+    </select>
+
+    <select id="countByDevice" resultType="java.util.Map">
+        SELECT device_id, COUNT(*) as count 
+        FROM anomaly_record 
+        GROUP BY device_id 
+        ORDER BY count DESC
+    </select>
+
+    <select id="countByAnomalyType" resultType="java.util.Map">
+        SELECT anomaly_type, COUNT(*) as count 
+        FROM anomaly_record 
+        GROUP BY anomaly_type 
+        ORDER BY count DESC
+    </select>
+
+    <select id="countByTimeRange" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT DATE(anomaly_time) as date, COUNT(*) as count 
+        FROM anomaly_record 
+        WHERE anomaly_time BETWEEN #{startTime} AND #{endTime} 
+        GROUP BY DATE(anomaly_time) 
+        ORDER BY date ASC
+    </select>
+</mapper>

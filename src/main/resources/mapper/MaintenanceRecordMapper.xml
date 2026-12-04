@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.MaintenanceRecordMapper">
+    <insert id="insert" parameterType="cn.tycoding.entity.MaintenanceRecord">
+        INSERT INTO maintenance_record (
+            device_id, device_code, fault_name, fault_description, 
+            cause_analysis, maintenance_steps, replaced_parts, 
+            maintenance_result, maintenance_person, maintenance_time, 
+            remark, status, create_time, update_time
+        ) VALUES (
+            #{deviceId}, #{deviceCode}, #{faultName}, #{faultDescription}, 
+            #{causeAnalysis}, #{maintenanceSteps}, #{replacedParts}, 
+            #{maintenanceResult}, #{maintenancePerson}, #{maintenanceTime}, 
+            #{remark}, #{status}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceRecord">
+        SELECT * FROM maintenance_record WHERE id = #{id}
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.MaintenanceRecord">
+        SELECT * FROM maintenance_record WHERE device_id = #{deviceId} ORDER BY maintenance_time DESC
+    </select>
+
+    <select id="selectByDeviceCode" parameterType="java.lang.String" resultType="cn.tycoding.entity.MaintenanceRecord">
+        SELECT * FROM maintenance_record WHERE device_code = #{deviceCode} ORDER BY maintenance_time DESC
+    </select>
+
+    <update id="update" parameterType="cn.tycoding.entity.MaintenanceRecord">
+        UPDATE maintenance_record 
+        SET device_id = #{deviceId}, device_code = #{deviceCode}, 
+            fault_name = #{faultName}, fault_description = #{faultDescription}, 
+            cause_analysis = #{causeAnalysis}, maintenance_steps = #{maintenanceSteps}, 
+            replaced_parts = #{replacedParts}, maintenance_result = #{maintenanceResult}, 
+            maintenance_person = #{maintenancePerson}, maintenance_time = #{maintenanceTime}, 
+            remark = #{remark}, status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE maintenance_record 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.MaintenanceRecord">
+        SELECT * FROM maintenance_record ORDER BY maintenance_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="cn.tycoding.entity.MaintenanceRecord">
+        SELECT * FROM maintenance_record WHERE status = #{status} ORDER BY maintenance_time DESC
+    </select>
+
+    <select id="selectByTimeRange" parameterType="java.util.Map" resultType="cn.tycoding.entity.MaintenanceRecord">
+        SELECT * FROM maintenance_record 
+        WHERE maintenance_time BETWEEN #{startTime} AND #{endTime} 
+        ORDER BY maintenance_time DESC
+    </select>
+</mapper>

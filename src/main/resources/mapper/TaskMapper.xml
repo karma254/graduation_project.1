@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tycoding.mapper.TaskMapper">
+    <!-- One execution per task is enforced by ux_maintenance_execution_task. -->
+    <sql id="taskWithExecution">
+        SELECT t.id, t.task_name AS taskName, t.task_type AS taskType,
+               t.user_id AS userId, t.device_id AS deviceId, t.alarm_id AS alarmId,
+               t.task_content AS taskContent, t.status, t.start_time AS startTime,
+               t.end_time AS endTime, t.remark, t.create_time AS createTime,
+               t.update_time AS updateTime, e.id AS executionId,
+               e.status AS executionStatus, e.review_result AS executionReviewResult,
+               e.reviewer_id AS executionReviewerId, e.review_time AS executionReviewTime
+        FROM task t LEFT JOIN maintenance_execution e ON e.task_id = t.id
+    </sql>
+    <insert id="insert" parameterType="cn.tycoding.entity.Task" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO task (
+            task_name, task_type, user_id, device_id, alarm_id,
+            task_content, status, start_time, end_time, 
+            remark, create_time, update_time
+        ) VALUES (
+            #{taskName}, #{taskType}, #{userId}, #{deviceId}, #{alarmId},
+            #{taskContent}, #{status}, #{startTime}, #{endTime}, 
+            #{remark}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Task">
+        <include refid="taskWithExecution"/>
+        WHERE t.id = #{id}
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Task">
+        <include refid="taskWithExecution"/>
+        WHERE t.user_id = #{userId}
+        ORDER BY t.create_time DESC, t.id DESC
+    </select>
+
+    <select id="selectByDeviceId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Task">
+        <include refid="taskWithExecution"/>
+        WHERE t.device_id = #{deviceId}
+        ORDER BY t.create_time DESC, t.id DESC
+    </select>
+
+    <select id="selectByAlarmId" parameterType="java.lang.Long" resultType="cn.tycoding.entity.Task">
+        <include refid="taskWithExecution"/>
+        WHERE t.alarm_id = #{alarmId} ORDER BY t.create_time, t.id
+    </select>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE task 
+        SET status = #{status}, update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusIfCurrent">
+        UPDATE task SET status = #{status}, update_time = NOW()
+        WHERE id = #{id} AND status = #{expectedStatus}
+    </update>
+
+    <update id="claimForExecution">
+        UPDATE task SET status = 1, update_time = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND status = 0 AND task_type IN ('1', '3')
+    </update>
+
+    <update id="update" parameterType="cn.tycoding.entity.Task">
+        UPDATE task 
+        SET task_name = #{taskName}, task_type = #{taskType}, 
+            user_id = #{userId}, device_id = #{deviceId}, alarm_id = #{alarmId}, task_content = #{taskContent},
+            status = #{status}, start_time = #{startTime}, 
+            end_time = #{endTime}, remark = #{remark}, 
+            update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateIfCurrent">
+        UPDATE task
+        SET task_name = #{task.taskName}, task_type = #{task.taskType},
+            user_id = #{task.userId}, device_id = #{task.deviceId}, alarm_id = #{task.alarmId},
+            task_content = #{task.taskContent}, status = #{task.status},
+            start_time = #{task.startTime}, end_time = #{task.endTime},
+            remark = #{task.remark}, update_time = NOW()
+        WHERE id = #{task.id} AND status = #{expectedStatus}
+    </update>
+
+    <delete id="delete" parameterType="java.lang.Long">
+        DELETE FROM task WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="cn.tycoding.entity.Task">
+        <include refid="taskWithExecution"/>
+        ORDER BY t.create_time DESC, t.id DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="cn.tycoding.entity.Task">
+        <include refid="taskWithExecution"/>
+        WHERE t.status = #{status}
+        ORDER BY t.create_time DESC, t.id DESC
+    </select>
+</mapper>

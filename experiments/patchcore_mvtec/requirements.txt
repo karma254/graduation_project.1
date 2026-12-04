@@ -1,0 +1,12 @@
+# Reproduce this experiment with Python 3.11. Install the pinned CPU PyTorch
+# wheels from the official PyTorch index first, as documented in README.md.
+torch==2.6.0
+torchvision==0.21.0
+anomalib==2.5.1
+FrEIA==0.2
+scikit-learn>=1.4,<2
+pandas>=2.2,<3
+opencv-python-headless>=4.8,<5
+fastapi==0.143.0
+uvicorn==0.54.0
+python-multipart==0.0.32

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工业数据异常检测系统</title>
+    <!-- Element UI 样式 -->
+    <link rel="stylesheet" href="lib/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="css/digital-twin.css">
+    <link rel="stylesheet" href="css/workbench.css">
+    <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+    <!-- 统一的样式 -->
+    <link rel="stylesheet" href="css/app.css?v=20261204c">
+    <link rel="stylesheet" href="css/hardware-access.css?v=20261109">
+</head>
+<body>
+    <div id="app">
+        <router-view></router-view>
+    </div>
+
+    <!-- 外部依赖 -->
+    <script src="lib/vue/vue.js"></script>
+    <script src="lib/vue/vue-router.js"></script>
+    <script src="vendor/echarts.min.js"></script>
+    <script src="lib/element-ui/lib/index.js"></script>
+    <script src="js/csrf.js"></script>
+    <script src="js/digital-twin.js"></script>
+    <script src="js/workbench.js"></script>
+    
+    <script>
+        // 确保ECharts加载成功
+        if (typeof echarts === 'undefined') {
+            console.error('ECharts加载失败，使用备用CDN');
+            // 备用CDN
+            var script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js';
+            document.head.appendChild(script);
+        }
+    </script>
+    
+    <script src="js/app-core.js?v=20261109"></script>
+    <script src="js/app-overview.js"></script>
+    <script src="js/app-operations.js?v=20261204b"></script>
+    <script src="js/app-workflow.js?v=20261204c"></script>
+    <script src="js/app-admin.js"></script>
+    <script src="js/hardware-access.js?v=20261109"></script>
+    <script src="js/app-bootstrap.js?v=20261204b"></script>
+</body>
+</html>

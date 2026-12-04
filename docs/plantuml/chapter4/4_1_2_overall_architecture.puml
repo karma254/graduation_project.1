@@ -1,0 +1,26 @@
+@startuml
+title 图4-2 系统总体架构设计图
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+
+rectangle "前端展示层\nVue.js / Element UI / ECharts" as View
+rectangle "控制层\nDevice / Alert / Diagnosis Controller" as Controller
+rectangle "业务逻辑层\n采集、检测、告警、诊断 Service" as Service
+rectangle "数据访问层\nMyBatis Mapper / Neo4j Repository" as Dao
+
+database "MySQL\n设备、数据、异常、告警" as MySQL
+database "Neo4j\n故障知识图谱" as Neo4j
+
+actor "用户" as User
+User --> View
+View --> Controller : RESTful API\nWebSocket
+Controller --> Service
+Service --> Dao
+Dao --> MySQL
+Dao --> Neo4j
+@enduml
